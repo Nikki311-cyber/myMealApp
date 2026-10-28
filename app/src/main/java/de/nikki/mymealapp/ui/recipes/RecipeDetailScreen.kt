@@ -59,6 +59,7 @@ fun RecipeDetailScreen(
     }
 
     val recipe by viewModel.recipe.collectAsStateWithLifecycle()
+    val allReciptes by viewModel.allRecipes.collectAsStateWithLifecycle()
     val ingredients by viewModel.ingredients.collectAsStateWithLifecycle()
     val products by viewModel.products.collectAsStateWithLifecycle()
 
@@ -138,6 +139,7 @@ fun RecipeDetailScreen(
         recipe?.let { r ->
             RecipeDialog(
                 title = "Rezept bearbeiten",
+                existingNames = allReciptes.filter { it.id != r.id }.map { it.name },
                 initialName = r.name,
                 initialType = r.type,
                 initialIncludesSide = r.includesSide,

@@ -20,4 +20,13 @@ interface MealPlanDao {
 
     @Query("DELETE FROM meal_plan_entries WHERE date = :date AND mealType = :mealType")
     suspend fun clear(date: LocalDate, mealType: MealType)
+
+    @Query(
+        """
+            SELECT COUNT(*) FROM meal_plan_entries
+            WHERE (mainRecipeId = :recipeId OR sideRecipeId = :recipeId)
+            AND date >= :from
+        """
+    )
+    suspend fun countUsages(recipeId: Long, from: LocalDate): Int
 }

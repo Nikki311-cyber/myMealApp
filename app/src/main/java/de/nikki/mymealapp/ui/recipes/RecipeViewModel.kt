@@ -11,9 +11,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class RecipeViewModel(application: Application) : AndroidViewModel(application) {
-    private val dao = AppDatabase.getInstance(application).recipeDao()
+    private val db = AppDatabase.getInstance(application)
+    private val dao = db.recipeDao()
+    private val mealPlanDao = db.mealPlanDao()
 
     // Die Rezeptliste, die sich automatisch aktualisiert
     val recipes: StateFlow<List<Recipe>> = dao.getAll()
@@ -42,4 +45,8 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
             dao.delete(recipe)
         }
     }
+
+    // Wie oft steht das Rezept ab heute noch im Wochenplan?
+    suspend fun countPlanUsages(recipeId: Long): Int =
+        mealPlanDao.countUsages(recipeId, LocalDate.now())
 }
