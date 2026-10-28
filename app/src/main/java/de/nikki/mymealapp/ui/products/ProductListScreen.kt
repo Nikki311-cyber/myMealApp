@@ -34,7 +34,7 @@ import de.nikki.mymealapp.data.ProductWithUsage
 import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
 import de.nikki.mymealapp.data.model.Product
-import de.nikki.mymealapp.ui.EnumDropdown
+import de.nikki.mymealapp.ui.SelectDropdown
 import de.nikki.mymealapp.ui.label
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,14 +140,14 @@ fun ProductDialog(
                     }
                 )
                 Text("Abteilung", style = MaterialTheme.typography.bodySmall)
-                EnumDropdown(
+                SelectDropdown(
                     selected = category,
                     options = Category.entries,
                     optionText = { it.label() },
                     onSelect = { category = it }
                 )
                 Text("Standard-Einheit", style = MaterialTheme.typography.bodySmall)
-                EnumDropdown(
+                SelectDropdown(
                     selected = unit,
                     options = MeasureUnit.entries,
                     optionText = { it.label() },

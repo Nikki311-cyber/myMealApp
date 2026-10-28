@@ -18,7 +18,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -42,7 +41,8 @@ import de.nikki.mymealapp.data.IngredientLine
 import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
 import de.nikki.mymealapp.data.model.Product
-import de.nikki.mymealapp.ui.EnumDropdown
+import de.nikki.mymealapp.ui.SelectDropdown
+import de.nikki.mymealapp.ui.PersonsStepper
 import de.nikki.mymealapp.ui.formatAmount
 import de.nikki.mymealapp.ui.label
 
@@ -165,25 +165,6 @@ fun RecipeDetailScreen(
 }
 
 @Composable
-fun PersonsStepper(persons: Int, onChange: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Mengen für", modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = { onChange(persons - 1) }, enabled = persons > 1) {
-            Text("-")
-        }
-        Text(
-            text = "$persons",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 12.dp)
-        )
-        OutlinedButton(onClick = { onChange(persons + 1) }) {
-            Text("+")
-        }
-        Text(if (persons == 1) " Person" else " Pers.")
-    }
-}
-
-@Composable
 fun AddIngredientDialog(
     products: List<Product>,
     persons: Int,
@@ -239,7 +220,7 @@ fun AddIngredientDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f)
                     )
-                    EnumDropdown(
+                    SelectDropdown(
                         selected = unit,
                         options = MeasureUnit.entries,
                         optionText = { it.label() },
@@ -248,7 +229,7 @@ fun AddIngredientDialog(
                 }
                 if (existing == null) {
                     Text("Abteilung (neuer Artikel):", style = MaterialTheme.typography.bodySmall)
-                    EnumDropdown(
+                    SelectDropdown(
                         selected = category,
                         options = Category.entries,
                         optionText = { it.label() },
@@ -311,7 +292,7 @@ fun EditIngredientDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f)
                     )
-                    EnumDropdown(
+                    SelectDropdown(
                         selected = unit,
                         options = MeasureUnit.entries,
                         optionText = { it.label() },
