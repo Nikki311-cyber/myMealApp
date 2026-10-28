@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import de.nikki.mymealapp.ui.plan.WeekPlanScreen
 import de.nikki.mymealapp.ui.products.ProductListScreen
 import de.nikki.mymealapp.ui.recipes.RecipeDetailScreen
 import de.nikki.mymealapp.ui.recipes.RecipeListScreen
@@ -26,6 +27,7 @@ object Routes {
     const val RECIPES = "recipes"
     const val RECIPE_DETAIL = "recipes/{recipeId}"
     const val PRODUCTS = "products"
+    const val PLAN = "plan"
 
     fun recipeDetail(id: Long) = "recipes/$id"
 }
@@ -38,6 +40,7 @@ private data class TopLevelDestination(
 )
 
 private val topLevelDestinations = listOf(
+    TopLevelDestination(Routes.PLAN, "Wochenplan", "\uD83D\uDCC5"),
     TopLevelDestination(Routes.RECIPES, "Rezepte", "\uD83C\uDF72"),
     TopLevelDestination(Routes.PRODUCTS, "Artikel", "\uD83E\uDDFA")
 )
@@ -73,11 +76,15 @@ fun MyMealApp() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.RECIPES,
+            startDestination = Routes.PLAN,
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
         ) {
+            composable(Routes.PLAN) {
+                WeekPlanScreen()
+            }
+
             composable(Routes.RECIPES) {
                 RecipeListScreen(
                     onRecipeClick = { navController.navigate(Routes.recipeDetail(it.id)) }
