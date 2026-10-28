@@ -19,6 +19,9 @@ interface RecipeDao {
     @Query("SELECT * FROM recipes WHERE id = :id")
     fun observeById(id: Long): Flow<Recipe?>
 
+    @Query("SELECT COUNT(*) FROM recipes WHERE name = :name COLLATE NOCASE")
+    suspend fun countByName(name: String): Int
+
     @Insert
     suspend fun insert(recipe: Recipe): Long
 

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeType
+import androidx.compose.runtime.mutableIntStateOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +50,13 @@ fun RecipeListScreen(
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var recipeToDelete by remember { mutableStateOf<Recipe?>(null) }
+    var planUsages by remember { mutableStateOf(0) }
+
+    // Sobald ein Rezept zum Löschen ausgewählt wird: im Plan nachzählen
+    LaunchedEffect(recipeToDelete) {
+        planUsages = 0
+        recipeToDelete?.let { planUsages = viewModel.countPlanUsages(it.id) }
+    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Rezepte") }) },
@@ -83,6 +93,7 @@ fun RecipeListScreen(
     if (showDialog) {
         RecipeDialog(
             title = "Neues Rezept",
+            existingNames = recipes.map { it.name },
             onDismiss = { showDialog = false },
             onSave = { name, type, side, sauce ->
                 viewModel.addRecipe(name, type, side, sauce)
@@ -95,7 +106,19 @@ fun RecipeListScreen(
         AlertDialog(
             onDismissRequest = { recipeToDelete = null },
             title = { Text("Rezept löschen?") },
-            text = { Text("\"${recipe.name}\" und alle seine Zutaten werden gelöscht.") },
+            text = {
+                Column {
+                    Text("\"${recipe.name}\" und alle seine Zutaten werden gelöscht.")
+                    if (planUsages > 0) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Achtung: Das Rezept steht noch ${planUsages}x im Wochenplan. " +
+                                   "Diese Plätze werden danach leer.",
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteRecipe(recipe)
@@ -147,6 +170,7 @@ fun recipeSummary(recipe: Recipe): String {
 @Composable
 fun RecipeDialog(
     title: String,
+    existingNames: List<String>,
     initialName: String = "",
     initialType: RecipeType = RecipeType.MAIN,
     initialIncludesSide: Boolean = false,
@@ -159,7 +183,8 @@ fun RecipeDialog(
     var includesSide by rememberSaveable { mutableStateOf(initialIncludesSide) }
     var includesSauce by rememberSaveable { mutableStateOf(initialIncludesSauce) }
 
-    val isValid = name.isNotBlank()
+    val nameTaken = existingNames.any { it.equals(name.trim(), ignoreCase = true) }
+    val isValid = name.isNotBlank() && !nameTaken
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -170,7 +195,11 @@ fun RecipeDialog(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("Name") },
-                    singleLine = true
+                    singleLine = true,
+                    isError = nameTaken,
+                    supportingText = {
+                        if (nameTaken) Text("Dieses Rezept gibt es schon")
+                    }
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(

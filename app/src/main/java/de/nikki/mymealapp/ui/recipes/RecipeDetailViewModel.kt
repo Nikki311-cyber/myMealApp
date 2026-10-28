@@ -30,6 +30,9 @@ class RecipeDetailViewModel(
     val recipe: StateFlow<Recipe?> = recipeDao.observeById(recipeId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    val allRecipes: StateFlow<List<Recipe>> = recipeDao.getAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     val ingredients: StateFlow<List<IngredientLine>> = ingredientDao.getLinesForRecipe(recipeId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -102,9 +105,18 @@ class RecipeDetailViewModel(
         viewModelScope.launch {
             val original = recipeDao.getById(recipeId) ?: return@launch
             val newId = db.withTransaction {
-                val id = recipeDao.insert(
-                    original.copy(id = 0, name = "${original.name} (Kopie)")
-                )
+                // Vorhandenen Zusatz wie " (Kopie)" oder " (Kopie 2)" entfernen
+                val baseName = original.name.replace(Regex("""\s*\(Kopie( \d+)?\)$"""), "")
+
+                // "Schnitzel (Kopie)", "Schnitzel (Kopie 2)", "Schnitzel (Kopie 3)" ...
+                var newName = "$baseName (Kopie)"
+                var counter = 2
+                while (recipeDao.countByName(newName) > 0) {
+                    newName = "$baseName (Kopie $counter)"
+                    counter++
+                }
+
+                val id = recipeDao.insert(original.copy(id = 0, name = newName))
                 val copies = ingredientDao.getForRecipe(recipeId)
                     .map { it.copy(id = 0, recipeId = id) }
                 ingredientDao.insertAll(copies)
