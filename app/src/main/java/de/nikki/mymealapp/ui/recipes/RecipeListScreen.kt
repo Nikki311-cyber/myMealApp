@@ -1,0 +1,213 @@
+package de.nikki.mymealapp.ui.recipes
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.data.model.Recipe
+import de.nikki.mymealapp.data.model.RecipeType
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RecipeListScreen(
+    onRecipeClick: (Recipe) -> Unit,
+    viewModel: RecipeViewModel = viewModel()
+) {
+    val recipes by viewModel.recipes.collectAsStateWithLifecycle()
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    var recipeToDelete by remember { mutableStateOf<Recipe?>(null) }
+
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Rezepte") }) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(onClick = { showDialog = true }) {
+                Text("+ Rezept")
+            }
+        }
+    ) { innerPadding ->
+        if (recipes.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Noch keine Rezepte. Leg dein erstes an!")
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(recipes, key = { it.id }) { recipe ->
+                    RecipeCard(
+                        recipe = recipe,
+                        onClick = { onRecipeClick(recipe) },
+                        onDelete = { recipeToDelete = recipe }
+                    )
+                }
+            }
+        }
+    }
+
+    if (showDialog) {
+        RecipeDialog(
+            title = "Neues Rezept",
+            onDismiss = { showDialog = false },
+            onSave = { name, type, side, sauce ->
+                viewModel.addRecipe(name, type, side, sauce)
+                showDialog = false
+            }
+        )
+    }
+
+    recipeToDelete?.let { recipe ->
+        AlertDialog(
+            onDismissRequest = { recipeToDelete = null },
+            title = { Text("Rezept löschen?") },
+            text = { Text("\"${recipe.name}\" und alle seine Zutaten werden gelöscht.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteRecipe(recipe)
+                    recipeToDelete = null
+                }) {
+                    Text("Löschen")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { recipeToDelete = null }) { Text("Abbrechen") }
+            }
+        )
+    }
+}
+
+@Composable
+fun RecipeCard(
+    recipe: Recipe,
+    onClick: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(recipe.name, style = MaterialTheme.typography.titleMedium)
+                Text(recipeSummary(recipe), style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = onDelete) {
+                Text("Löschen")
+            }
+        }
+    }
+}
+
+fun recipeSummary(recipe: Recipe): String {
+    val parts = mutableListOf<String>()
+    parts += if (recipe.type == RecipeType.MAIN) "Hauptgericht" else "Beilage"
+    if (recipe.includesSide) parts += "mit Beilage"
+    if (recipe.includesSauce) parts += "mit Soße"
+    return parts.joinToString(", ")
+}
+
+@Composable
+fun RecipeDialog(
+    title: String,
+    initialName: String = "",
+    initialType: RecipeType = RecipeType.MAIN,
+    initialIncludesSide: Boolean = false,
+    initialIncludesSauce: Boolean = false,
+    onDismiss: () -> Unit,
+    onSave: (String, RecipeType, Boolean, Boolean) -> Unit
+) {
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    var type by rememberSaveable { mutableStateOf(initialType) }
+    var includesSide by rememberSaveable { mutableStateOf(initialIncludesSide) }
+    var includesSauce by rememberSaveable { mutableStateOf(initialIncludesSauce) }
+
+    val isValid = name.isNotBlank()
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Name") },
+                    singleLine = true
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = type == RecipeType.MAIN,
+                        onClick = { type = RecipeType.MAIN }
+                    )
+                    Text("Hauptgericht")
+                    Spacer(modifier = Modifier.width(16.dp))
+                    RadioButton(
+                        selected = type == RecipeType.SIDE,
+                        onClick = { type = RecipeType.SIDE }
+                    )
+                    Text("Beilage")
+                }
+                // Die Häkchen gibt es nur bei Hauptgerichten
+                if (type == RecipeType.MAIN) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includesSide, onCheckedChange = { includesSide = it })
+                        Text("Bringt Beilage mit")
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includesSauce, onCheckedChange = { includesSauce = it })
+                        Text("Bringt Soße mit")
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(name, type, includesSide, includesSauce) },
+                enabled = isValid
+            ) {
+                Text("Speichern")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+        }
+    )
+}

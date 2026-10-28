@@ -1,0 +1,116 @@
+package de.nikki.mymealapp.ui.recipes
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
+import de.nikki.mymealapp.data.AppDatabase
+import de.nikki.mymealapp.data.IngredientLine
+import de.nikki.mymealapp.data.model.Category
+import de.nikki.mymealapp.data.model.MeasureUnit
+import de.nikki.mymealapp.data.model.Product
+import de.nikki.mymealapp.data.model.Recipe
+import de.nikki.mymealapp.data.model.RecipeIngredient
+import de.nikki.mymealapp.data.model.RecipeType
+import de.nikki.mymealapp.data.model.normalized
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class RecipeDetailViewModel(
+    application: Application,
+    private val recipeId: Long
+) : AndroidViewModel(application) {
+    private val db = AppDatabase.getInstance(application)
+    private val recipeDao = db.recipeDao()
+    private val productDao = db.productDao()
+    private val ingredientDao = db.ingredientDao()
+
+    val recipe: StateFlow<Recipe?> = recipeDao.observeById(recipeId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val ingredients: StateFlow<List<IngredientLine>> = ingredientDao.getLinesForRecipe(recipeId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val products: StateFlow<List<Product>> = productDao.getAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // amount = Menge wie auf der Website, persons = für wie viele Personen sie gilt
+    fun addIngredient(
+        productName: String,
+        amount: Double,
+        unit: MeasureUnit,
+        category: Category,
+        persons: Int
+    ) {
+        viewModelScope.launch {
+            val name = productName.trim()
+            // Artikel wiederverwenden, falls es ihn schon gibt, sonst neu anlegen
+            val productId = productDao.findByName(name)?.id
+                ?: productDao.insert(Product(name = name, category = category, defaultUnit = unit))
+
+            ingredientDao.insert(
+                RecipeIngredient(
+                    recipeId = recipeId,
+                    productId = productId,
+                    amount = amount / persons,      // gespeichert wird immer pro Person
+                    unit = unit
+                )
+            )
+        }
+    }
+
+    fun deleteIngredient(id: Long) {
+        viewModelScope.launch {
+            ingredientDao.deleteById(id)
+        }
+    }
+
+    fun updateRecipe(
+        name: String,
+        type: RecipeType,
+        includesSide: Boolean,
+        includesSauce: Boolean
+    ) {
+        viewModelScope.launch {
+            val current = recipeDao.getById(recipeId) ?: return@launch
+            recipeDao.update(
+                current.copy(
+                    name = name.trim(),
+                    type = type,
+                    includesSide = includesSide,
+                    includesSauce = includesSauce
+                ).normalized()
+            )
+        }
+    }
+
+    // amountPerPerson ist hier schon auf eine Person umgerechnet
+    fun updateIngredient(
+        id: Long,
+        amountPerPerson: Double,
+        unit: MeasureUnit
+    ) {
+       viewModelScope.launch {
+           ingredientDao.updateAmount(id, amountPerPerson, unit)
+       }
+    }
+
+    // Kopiert das Rezept samt Zutaten und meldet die neue ID zurück
+    fun duplicate(onDone: (Long) -> Unit) {
+        viewModelScope.launch {
+            val original = recipeDao.getById(recipeId) ?: return@launch
+            val newId = db.withTransaction {
+                val id = recipeDao.insert(
+                    original.copy(id = 0, name = "${original.name} (Kopie)")
+                )
+                val copies = ingredientDao.getForRecipe(recipeId)
+                    .map { it.copy(id = 0, recipeId = id) }
+                ingredientDao.insertAll(copies)
+                id
+            }
+            onDone(newId)
+        }
+    }
+}
