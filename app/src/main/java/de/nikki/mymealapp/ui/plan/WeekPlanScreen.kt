@@ -187,9 +187,11 @@ fun MealDialog(
     //Beilagen, die zum gewählten Hauptgericht vorgeschlagen sind
     val suggestedIds = mainId?.let { suggestions[it] } ?: emptySet()
 
+    // Ohne Vorschläge gleich alle Beilagen zeigen, sonst erst auf Wunsch
+    val showOtherSides = showAllSides || suggestedIds.isEmpty()
     val sideCandidates = recipes.filter {
         it.id != mainId &&
-                (showAllSides || it.type == RecipeType.SIDE || it.id in suggestedIds)
+                (it.id in suggestedIds || (showOtherSides && it.type == RecipeType.SIDE))
     }
     // Vorschläge nach oben, innerhalb der Gruppen bleibt die Sortierung nach Name
     val sideOptions: List<Recipe?> = listOf(null) +
@@ -230,9 +232,12 @@ fun MealDialog(
                         },
                         onSelect = { sideId = it?.id }
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = showAllSides, onCheckedChange = { showAllSides = it })
-                        Text("Alle Rezepte als Beilage zeigen")
+                    // Das Häkchen braucht es nur, wenn es überhaupt Vorschläge gibt
+                    if(suggestedIds.isNotEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = showAllSides, onCheckedChange = { showAllSides = it })
+                            Text("Weitere Beilagen zeigen")
+                        }
                     }
                 }
 
