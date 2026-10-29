@@ -6,15 +6,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +42,8 @@ import de.nikki.mymealapp.data.IngredientLine
 import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
 import de.nikki.mymealapp.data.model.Product
+import de.nikki.mymealapp.data.model.Recipe
+import de.nikki.mymealapp.data.model.RecipeType
 import de.nikki.mymealapp.ui.SelectDropdown
 import de.nikki.mymealapp.ui.PersonsStepper
 import de.nikki.mymealapp.ui.formatAmount
@@ -59,14 +62,16 @@ fun RecipeDetailScreen(
     }
 
     val recipe by viewModel.recipe.collectAsStateWithLifecycle()
-    val allReciptes by viewModel.allRecipes.collectAsStateWithLifecycle()
+    val allRecipes by viewModel.allRecipes.collectAsStateWithLifecycle()
     val ingredients by viewModel.ingredients.collectAsStateWithLifecycle()
     val products by viewModel.products.collectAsStateWithLifecycle()
+    val suggestedSides by viewModel.suggestedSides.collectAsStateWithLifecycle()
 
     var persons by rememberSaveable { mutableIntStateOf(1) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var showEditDialog by rememberSaveable { mutableStateOf(false) }
     var editingLine by remember { mutableStateOf<IngredientLine?>(null) }
+    var showSuggestionDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -87,36 +92,62 @@ fun RecipeDetailScreen(
             }
         }
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 80.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            PersonsStepper(persons = persons, onChange = { persons = it })
-            Spacer(modifier = Modifier.height(16.dp))
+            item {
+                PersonsStepper(persons = persons, onChange = { persons = it })
+            }
+
+            item { SectionHaeder("Zutaten") }
 
             if (ingredients.isEmpty()) {
-                Text("Noch keine Zutaten.")
+                item { Text("Noch keine Zutaten.") }
             } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    contentPadding = PaddingValues(bottom = 80.dp)  // Platz für den Knopf unten
-                ) {
-                    items(ingredients, key = { it.id }) { line ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.clickable { editingLine = line }
-                        ) {
-                            Text(
-                                text = "${formatAmount(line.amount * persons)} ${line.unit.label()}",
-                                modifier = Modifier.width(110.dp)
-                            )
-                            Text(line.productName, modifier = Modifier.weight(1f))
-                            TextButton(onClick =  { viewModel.deleteIngredient(line.id) }) {
-                                Text("X")
-                            }
+                items(ingredients, key = { it.id }) { line ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable { editingLine = line }
+                    ) {
+                        Text(
+                            text = "${formatAmount(line.amount * persons)} ${line.unit.label()}",
+                            modifier = Modifier.width(110.dp)
+                        )
+                        Text(line.productName, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { viewModel.deleteIngredient(line.id) }) {
+                            Text("X")
                         }
+                    }
+                }
+            }
+
+            // Vorschläge nur bei Hauptgerichten, die überhaupt eine Beilage brauchen
+            val r = recipe
+            if (r != null && r.type == RecipeType.MAIN && !r.includesSide) {
+                item { SectionHaeder("Passt gut zu") }
+
+                if (suggestedSides.isEmpty()) {
+                    item {
+                        Text("Noch keine Vorschläge.", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+
+                items(suggestedSides, key = { "side-${it.id}" }) { side ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(side.name, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { viewModel.removeSuggestion(side.id) }) {
+                            Text("X")
+                        }
+                    }
+                }
+
+                item {
+                    TextButton(onClick = { showSuggestionDialog = true }) {
+                        Text("+ Beilage vorschlagen")
                     }
                 }
             }
@@ -139,7 +170,7 @@ fun RecipeDetailScreen(
         recipe?.let { r ->
             RecipeDialog(
                 title = "Rezept bearbeiten",
-                existingNames = allReciptes.filter { it.id != r.id }.map { it.name },
+                existingNames = allRecipes.filter { it.id != r.id }.map { it.name },
                 initialName = r.name,
                 initialType = r.type,
                 initialIncludesSide = r.includesSide,
@@ -151,6 +182,15 @@ fun RecipeDetailScreen(
                 }
             )
         }
+    }
+
+    if (showSuggestionDialog) {
+        AddSuggestionDialog(
+            allRecipes = allRecipes,
+            excludedIds = suggestedSides.map { it.id }.toSet() + recipeId,
+            onPick = { viewModel.addSuggestion(it.id) },
+            onDismiss = { showSuggestionDialog = false }
+        )
     }
 
     editingLine?.let { line ->
@@ -318,6 +358,52 @@ fun EditIngredientDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Abbrechen") }
+        }
+    )
+}
+
+@Composable
+fun SectionHaeder(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
+    )
+}
+
+@Composable
+fun AddSuggestionDialog(
+    allRecipes: List<Recipe>,
+    excludedIds: Set<Long>,
+    onPick: (Recipe) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    val candidates = allRecipes.filter {
+        it.id !in excludedIds && (showAll || it.type == RecipeType.SIDE)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Passende Beilagen") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = showAll, onCheckedChange = { showAll = it })
+                    Text("Alle Rezepte zeigen")
+                }
+                if (candidates.isEmpty()) {
+                    Text("Keine weiteren Beilagen vorhanden.", style = MaterialTheme.typography.bodySmall)
+                }
+                candidates.forEach { recipe ->
+                    TextButton(onClick = { onPick(recipe) }) {
+                        Text(recipe.name)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Fertig") }
         }
     )
 }

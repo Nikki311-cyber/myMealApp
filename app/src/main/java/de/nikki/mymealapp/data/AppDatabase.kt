@@ -32,6 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao
     abstract fun ingredientDao(): IngredientDao
     abstract fun mealPlanDao(): MealPlanDao
+    abstract fun sideSuggestionDao(): SideSuggestionsDao
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null

@@ -12,6 +12,7 @@ import de.nikki.mymealapp.data.model.Product
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeIngredient
 import de.nikki.mymealapp.data.model.RecipeType
+import de.nikki.mymealapp.data.model.SideSuggestion
 import de.nikki.mymealapp.data.model.normalized
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,7 @@ class RecipeDetailViewModel(
     private val recipeDao = db.recipeDao()
     private val productDao = db.productDao()
     private val ingredientDao = db.ingredientDao()
+    private val sideSuggestionsDao = db.sideSuggestionDao()
 
     val recipe: StateFlow<Recipe?> = recipeDao.observeById(recipeId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -37,6 +39,9 @@ class RecipeDetailViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val products: StateFlow<List<Product>> = productDao.getAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val suggestedSides: StateFlow<List<Recipe>> = sideSuggestionsDao.getSidesFor(recipeId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // amount = Menge wie auf der Website, persons = für wie viele Personen sie gilt
@@ -120,9 +125,25 @@ class RecipeDetailViewModel(
                 val copies = ingredientDao.getForRecipe(recipeId)
                     .map { it.copy(id = 0, recipeId = id) }
                 ingredientDao.insertAll(copies)
+
+                val suggestionCopies = sideSuggestionsDao.getForMain(recipeId)
+                    .map { it.copy(mainRecipeId = id) }
+                sideSuggestionsDao.insertAll(suggestionCopies)
                 id
             }
             onDone(newId)
+        }
+    }
+
+    fun addSuggestion(sideRecipeId: Long) {
+        viewModelScope.launch {
+            sideSuggestionsDao.insert(SideSuggestion(mainRecipeId = recipeId, sideRecipeId = sideRecipeId))
+        }
+    }
+
+    fun removeSuggestion(sideRecipeId: Long) {
+        viewModelScope.launch {
+            sideSuggestionsDao.delete(recipeId, sideRecipeId)
         }
     }
 }
