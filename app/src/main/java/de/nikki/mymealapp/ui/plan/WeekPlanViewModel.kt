@@ -1,7 +1,6 @@
 package de.nikki.mymealapp.ui.plan
 
 import android.app.Application
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.nikki.mymealapp.data.AppDatabase
@@ -15,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -81,6 +81,13 @@ class WeekPlanViewModel(application: Application) : AndroidViewModel(application
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val suggestions: StateFlow<Map<Long, Set<Long>>> = db.sideSuggestionDao().getAll()
+        .map { list ->
+            list.groupBy({ it.mainRecipeId }, { it.sideRecipeId })
+                .mapValues { it.value.toSet() }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     fun previousWeek() {
         _weekStart.value = _weekStart.value.minusWeeks(1)

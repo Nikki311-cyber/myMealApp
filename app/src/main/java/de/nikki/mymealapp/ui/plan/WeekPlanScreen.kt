@@ -33,6 +33,7 @@ fun WeekPlanScreen(viewModel: WeekPlanViewModel = viewModel()) {
     val weekStart by viewModel.weekStart.collectAsStateWithLifecycle()
     val days by viewModel.days.collectAsStateWithLifecycle()
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
+    val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
 
     // Welcher Platz wird gerade bearbeitet? (Datum + Mahlzeiten)
     var editing by remember { mutableStateOf<Pair<LocalDate, MealType>?>(null) }
@@ -69,6 +70,7 @@ fun WeekPlanScreen(viewModel: WeekPlanViewModel = viewModel()) {
             mealType = type,
             existing = existing,
             recipes = recipes,
+            suggestions = suggestions,
             onDismiss = { editing = null },
             onSave = { persons, mainId, sideId, withSauce, note ->
                 viewModel.saveMeal(date, type, persons, mainId, sideId, withSauce, note)
@@ -164,6 +166,7 @@ fun MealDialog(
     mealType: MealType,
     existing: PlannedMeal?,
     recipes: List<Recipe>,
+    suggestions: Map<Long, Set<Long>>,
     onDismiss: () -> Unit,
     onSave: (persons: Int, mainId: Long?, sideId: Long?, withSauce: Boolean, note: String) -> Unit,
     onClear: () -> Unit
@@ -180,9 +183,19 @@ fun MealDialog(
 
     // null steht für "nichts ausgewählt"
     val mainOptions: List<Recipe?> = listOf(null) + recipes.filter { it.type == RecipeType.MAIN }
-    val sideOptions: List<Recipe?> = listOf(null) + recipes.filter {
-        it.id != mainId && (showAllSides || it.type == RecipeType.SIDE)
+
+    //Beilagen, die zum gewählten Hauptgericht vorgeschlagen sind
+    val suggestedIds = mainId?.let { suggestions[it] } ?: emptySet()
+
+    // Ohne Vorschläge gleich alle Beilagen zeigen, sonst erst auf Wunsch
+    val showOtherSides = showAllSides || suggestedIds.isEmpty()
+    val sideCandidates = recipes.filter {
+        it.id != mainId &&
+                (it.id in suggestedIds || (showOtherSides && it.type == RecipeType.SIDE))
     }
+    // Vorschläge nach oben, innerhalb der Gruppen bleibt die Sortierung nach Name
+    val sideOptions: List<Recipe?> = listOf(null) +
+            sideCandidates.sortedBy { if (it.id in suggestedIds) 0 else 1 }
 
     // Speichern geht mit Gericht oder wenigstens einer Notiz ("Essen bei Mama")
     val canSave = main != null || note.isNotBlank()
@@ -210,12 +223,21 @@ fun MealDialog(
                     SelectDropdown(
                         selected = side,
                         options = sideOptions,
-                        optionText = { it?.name ?: "- keine -" },
+                        optionText = {
+                            when {
+                                it == null -> "- keine -"
+                                it.id in suggestedIds -> "★ ${it.name}"
+                                else -> it.name
+                            }
+                        },
                         onSelect = { sideId = it?.id }
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = showAllSides, onCheckedChange = { showAllSides = it })
-                        Text("Alle Rezepte als Beilage zeigen")
+                    // Das Häkchen braucht es nur, wenn es überhaupt Vorschläge gibt
+                    if(suggestedIds.isNotEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = showAllSides, onCheckedChange = { showAllSides = it })
+                            Text("Weitere Beilagen zeigen")
+                        }
                     }
                 }
 
