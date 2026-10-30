@@ -7,6 +7,7 @@ import de.nikki.mymealapp.data.AppDatabase
 import de.nikki.mymealapp.data.model.MealPlanEntry
 import de.nikki.mymealapp.data.model.MealType
 import de.nikki.mymealapp.data.model.Recipe
+import de.nikki.mymealapp.domain.planningWeekStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,9 +18,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
 
 // Ein geplanter Platz samt den dazugehörigen Rezepten
 data class PlannedMeal(
@@ -35,17 +34,13 @@ data class DayPlan(
     val dinner: PlannedMeal?
 )
 
-// Der Montag der Woche, in der "date" liegt
-fun mondayOf(date: LocalDate): LocalDate =
-    date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class WeekPlanViewModel(application: Application) : AndroidViewModel(application) {
     private val db = AppDatabase.getInstance(application)
     private val mealPlanDao = db.mealPlanDao()
 
     // Welche Woche wird gerade angezeigt?
-    private val _weekStart = MutableStateFlow(mondayOf(LocalDate.now()))
+    private val _weekStart = MutableStateFlow(planningWeekStart())
     val weekStart: StateFlow<LocalDate> = _weekStart.asStateFlow()
 
     val recipes: StateFlow<List<Recipe>> = db.recipeDao().getAll()
@@ -98,7 +93,7 @@ class WeekPlanViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun currentWeek() {
-        _weekStart.value = mondayOf(LocalDate.now())
+        _weekStart.value = planningWeekStart()
     }
 
     fun saveMeal(

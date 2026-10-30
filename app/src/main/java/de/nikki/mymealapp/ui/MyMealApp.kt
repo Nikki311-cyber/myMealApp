@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHost
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,6 +20,7 @@ import de.nikki.mymealapp.ui.plan.WeekPlanScreen
 import de.nikki.mymealapp.ui.products.ProductListScreen
 import de.nikki.mymealapp.ui.recipes.RecipeDetailScreen
 import de.nikki.mymealapp.ui.recipes.RecipeListScreen
+import de.nikki.mymealapp.ui.shopping.ShoppingScreen
 
 // Alle "Adressen" der App an einem Ort
 object Routes {
@@ -28,6 +28,7 @@ object Routes {
     const val RECIPE_DETAIL = "recipes/{recipeId}"
     const val PRODUCTS = "products"
     const val PLAN = "plan"
+    const val SHOPPING = "shopping"
 
     fun recipeDetail(id: Long) = "recipes/$id"
 }
@@ -41,6 +42,7 @@ private data class TopLevelDestination(
 
 private val topLevelDestinations = listOf(
     TopLevelDestination(Routes.PLAN, "Wochenplan", "\uD83D\uDCC5"),
+    TopLevelDestination(Routes.SHOPPING, "Einkauf", "\uD83D\uDED2"),
     TopLevelDestination(Routes.RECIPES, "Rezepte", "\uD83C\uDF72"),
     TopLevelDestination(Routes.PRODUCTS, "Artikel", "\uD83E\uDDFA")
 )
@@ -83,6 +85,10 @@ fun MyMealApp() {
         ) {
             composable(Routes.PLAN) {
                 WeekPlanScreen()
+            }
+
+            composable(Routes.SHOPPING) {
+                ShoppingScreen()
             }
 
             composable(Routes.RECIPES) {
