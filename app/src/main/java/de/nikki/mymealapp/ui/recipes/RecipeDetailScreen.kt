@@ -48,6 +48,7 @@ import de.nikki.mymealapp.ui.SelectDropdown
 import de.nikki.mymealapp.ui.PersonsStepper
 import de.nikki.mymealapp.ui.formatAmount
 import de.nikki.mymealapp.ui.label
+import de.nikki.mymealapp.ui.SectionHeader
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,7 +104,7 @@ fun RecipeDetailScreen(
                 PersonsStepper(persons = persons, onChange = { persons = it })
             }
 
-            item { SectionHaeder("Zutaten") }
+            item { SectionHeader("Zutaten") }
 
             if (ingredients.isEmpty()) {
                 item { Text("Noch keine Zutaten.") }
@@ -128,7 +129,7 @@ fun RecipeDetailScreen(
             // Vorschläge nur bei Hauptgerichten, die überhaupt eine Beilage brauchen
             val r = recipe
             if (r != null && r.type == RecipeType.MAIN && !r.includesSide) {
-                item { SectionHaeder("Passt gut zu") }
+                item { SectionHeader("Passt gut zu") }
 
                 if (suggestedSides.isEmpty()) {
                     item {
@@ -359,15 +360,6 @@ fun EditIngredientDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Abbrechen") }
         }
-    )
-}
-
-@Composable
-fun SectionHaeder(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
     )
 }
 

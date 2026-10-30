@@ -98,3 +98,12 @@ fun PersonsStepper(
         Text(if (persons == 1) " Person" else " Pers.")
     }
 }
+
+@Composable
+fun SectionHeader(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
+    )
+}
