@@ -111,12 +111,12 @@ fun HintCard(text: String) {
     }
 }
 
-// 1500 g -> "1,5kg", 750 g -> "750g"
+// 1500 g -> "1,5k g", 750 g -> "750 g"
 fun shoppingAmount(line: ShoppingLine): String = when {
     line.unit == MeasureUnit.GRAMM && line.amount >= 1000 ->
-        "${formatAmount(line.amount / 1000 )}kg"
+        "${formatAmount(line.amount / 1000 )} kg"
     line.unit == MeasureUnit.MILLILITER && line.amount >= 1000 ->
-        "${formatAmount(line.amount / 1000 )}l"
+        "${formatAmount(line.amount / 1000 )} l"
     else ->
-        "${formatAmount(line.amount)}${line.unit.label()}"
+        "${formatAmount(line.amount)} ${line.unit.label()}"
 }
