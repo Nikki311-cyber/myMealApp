@@ -77,13 +77,13 @@ Plan lunch and dinner for each day, choose how many people are eating, and let t
 - [x] Recipe list (add, view, delete)
 - [x] Recipe details with ingredients and per-person scaling
 - [x] Edit and duplicate recipes
-- [ ] Bottom navigation (Recipes, Products, Plan, Pantry)
-- [ ] Product overview (fix names, categories, units)
-- [ ] Weekly meal plan
-- [ ] Pantry
-- [ ] Shopping list
+- [x] Bottom navigation (Recipes, Products, Plan, Pantry)
+- [x] Product overview (fix names, categories, units)
+- [x] Weekly meal plan
+- [x] Pantry
+- [x] Shopping list
 - [ ] Reminders
-- [ ] Pantry-based suggestions
+- [x] Pantry-based suggestions
 - [ ] Recipe import via link
 - [ ] UI design
 - [ ] Possible release on Google Play
