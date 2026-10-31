@@ -5,15 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -28,6 +24,7 @@ import de.nikki.mymealapp.domain.ShoppingLine
 import de.nikki.mymealapp.ui.SectionHeader
 import de.nikki.mymealapp.ui.formatAmount
 import de.nikki.mymealapp.ui.label
+import de.nikki.mymealapp.ui.HintCard
 import de.nikki.mymealapp.ui.plan.WeekSwitcher
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -96,18 +93,6 @@ fun ShoppingScreen(viewModel: ShoppingViewModel = viewModel()) {
                 }
             }
         }
-    }
-}
-
-@Composable
-fun HintCard(text: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer
-        )
-    ) {
-        Text(text, modifier = Modifier.padding(16.dp))
     }
 }
 
