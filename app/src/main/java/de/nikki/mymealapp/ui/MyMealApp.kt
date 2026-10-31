@@ -21,6 +21,14 @@ import de.nikki.mymealapp.ui.products.ProductListScreen
 import de.nikki.mymealapp.ui.recipes.RecipeDetailScreen
 import de.nikki.mymealapp.ui.recipes.RecipeListScreen
 import de.nikki.mymealapp.ui.shopping.ShoppingScreen
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import de.nikki.mymealapp.reminders.ReminderScheduler
+import de.nikki.mymealapp.reminders.hasNotificationPermission
+import de.nikki.mymealapp.ui.settings.SettingsScreen
 
 // Alle "Adressen" der App an einem Ort
 object Routes {
@@ -29,6 +37,7 @@ object Routes {
     const val PRODUCTS = "products"
     const val PLAN = "plan"
     const val SHOPPING = "shopping"
+    const val SETTINGS = "settings"
 
     fun recipeDetail(id: Long) = "recipes/$id"
 }
@@ -52,6 +61,19 @@ fun MyMealApp() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* Ergebnis brauchen wir hier nicht */}
+
+    // Einmal beim App-Start: Erinnerungen planen und ggf. um Erlaubnis bitten
+    LaunchedEffect(Unit) {
+        ReminderScheduler.scheduleAll(context.applicationContext)
+        if (!hasNotificationPermission(context)) {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     Scaffold(
         bottomBar = {
@@ -84,7 +106,11 @@ fun MyMealApp() {
                 .consumeWindowInsets(innerPadding)
         ) {
             composable(Routes.PLAN) {
-                WeekPlanScreen()
+                WeekPlanScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) })
+            }
+
+            composable(Routes.SETTINGS) {
+                SettingsScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.SHOPPING) {

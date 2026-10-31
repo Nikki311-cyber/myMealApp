@@ -29,7 +29,10 @@ private val shortFormatter = DateTimeFormatter.ofPattern("dd.MM.", Locale.GERMAN
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeekPlanScreen(viewModel: WeekPlanViewModel = viewModel()) {
+fun WeekPlanScreen(
+    onOpenSettings: () -> Unit,
+    viewModel: WeekPlanViewModel = viewModel()
+) {
     val weekStart by viewModel.weekStart.collectAsStateWithLifecycle()
     val days by viewModel.days.collectAsStateWithLifecycle()
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
@@ -39,7 +42,14 @@ fun WeekPlanScreen(viewModel: WeekPlanViewModel = viewModel()) {
     var editing by remember { mutableStateOf<Pair<LocalDate, MealType>?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Wochenplan") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Wochenplan") },
+                actions = {
+                    TextButton(onClick = onOpenSettings) { Text("⚙\uFE0F") }
+                }
+            )
+        }
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             WeekSwitcher(
