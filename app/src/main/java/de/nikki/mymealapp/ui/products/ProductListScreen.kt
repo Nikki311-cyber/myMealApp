@@ -35,16 +35,25 @@ import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
 import de.nikki.mymealapp.data.model.Product
 import de.nikki.mymealapp.ui.SelectDropdown
+import de.nikki.mymealapp.ui.SettingsButton
 import de.nikki.mymealapp.ui.label
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductListScreen(viewModel: ProductViewModel = viewModel()) {
+fun ProductListScreen(
+    onOpenSettings: () -> Unit,
+    viewModel: ProductViewModel = viewModel()
+) {
     val products by viewModel.products.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<ProductWithUsage?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Artikel") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Artikel") },
+                actions = { SettingsButton(onClick = onOpenSettings) }
+            )
+        }
     ) { innerPadding ->
         if (products.isEmpty()) {
             Box(

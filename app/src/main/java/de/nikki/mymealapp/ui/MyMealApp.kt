@@ -105,22 +105,31 @@ fun MyMealApp() {
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
         ) {
-            composable(Routes.PLAN) {
-                WeekPlanScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) })
+            val openSettings = {
+                navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
             }
 
             composable(Routes.SETTINGS) {
                 SettingsScreen(onBack = { navController.popBackStack() })
             }
 
+            composable(Routes.PLAN) {
+                WeekPlanScreen(onOpenSettings = openSettings)
+            }
+
             composable(Routes.SHOPPING) {
-                ShoppingScreen()
+                ShoppingScreen(onOpenSettings = openSettings)
             }
 
             composable(Routes.RECIPES) {
                 RecipeListScreen(
+                    onOpenSettings = openSettings,
                     onRecipeClick = { navController.navigate(Routes.recipeDetail(it.id)) }
                 )
+            }
+
+            composable(Routes.PRODUCTS) {
+                ProductListScreen(onOpenSettings = openSettings)
             }
 
             composable(
@@ -139,10 +148,6 @@ fun MyMealApp() {
                         }
                     }
                 )
-            }
-
-            composable(Routes.PRODUCTS) {
-                ProductListScreen()
             }
         }
     }
