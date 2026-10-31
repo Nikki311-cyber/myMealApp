@@ -82,7 +82,7 @@ Plan lunch and dinner for each day, choose how many people are eating, and let t
 - [x] Weekly meal plan
 - [x] Pantry
 - [x] Shopping list
-- [ ] Reminders
+- [x] Reminders
 - [x] Pantry-based suggestions
 - [ ] Recipe import via link
 - [ ] UI design
