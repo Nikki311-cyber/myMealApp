@@ -11,6 +11,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,5 +121,13 @@ fun HintCard(text: String) {
         )
     ) {
         Text(text, modifier = Modifier.padding(16.dp))
+    }
+}
+
+// Zahnrad oben rechts, auf allen Hauptbildschirmen gleich
+@Composable
+fun SettingsButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Text("⚙\uFE0F")
     }
 }

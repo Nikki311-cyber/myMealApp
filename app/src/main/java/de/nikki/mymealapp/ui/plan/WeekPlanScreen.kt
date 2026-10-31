@@ -19,6 +19,7 @@ import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeType
 import de.nikki.mymealapp.ui.SelectDropdown
 import de.nikki.mymealapp.ui.PersonsStepper
+import de.nikki.mymealapp.ui.SettingsButton
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.WeekFields
@@ -45,9 +46,7 @@ fun WeekPlanScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Wochenplan") },
-                actions = {
-                    TextButton(onClick = onOpenSettings) { Text("⚙\uFE0F") }
-                }
+                actions = { SettingsButton(onClick = onOpenSettings) }
             )
         }
     ) { innerPadding ->

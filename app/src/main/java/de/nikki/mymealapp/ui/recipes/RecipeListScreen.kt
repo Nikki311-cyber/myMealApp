@@ -40,10 +40,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeType
 import androidx.compose.runtime.mutableIntStateOf
+import de.nikki.mymealapp.ui.SettingsButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeListScreen(
+    onOpenSettings: () -> Unit,
     onRecipeClick: (Recipe) -> Unit,
     viewModel: RecipeViewModel = viewModel()
 ) {
@@ -59,7 +61,12 @@ fun RecipeListScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Rezepte") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Rezepte") },
+                actions = { SettingsButton(onClick = onOpenSettings) }
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { showDialog = true }) {
                 Text("+ Rezept")

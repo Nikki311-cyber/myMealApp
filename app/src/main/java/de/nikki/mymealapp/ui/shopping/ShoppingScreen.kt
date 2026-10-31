@@ -25,6 +25,7 @@ import de.nikki.mymealapp.ui.SectionHeader
 import de.nikki.mymealapp.ui.formatAmount
 import de.nikki.mymealapp.ui.label
 import de.nikki.mymealapp.ui.HintCard
+import de.nikki.mymealapp.ui.SettingsButton
 import de.nikki.mymealapp.ui.plan.WeekSwitcher
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -33,12 +34,20 @@ private val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", Locale.GERMAN)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShoppingScreen(viewModel: ShoppingViewModel = viewModel()) {
+fun ShoppingScreen(
+    onOpenSettings: () -> Unit,
+    viewModel: ShoppingViewModel = viewModel()
+) {
     val weekStart by viewModel.weekStart.collectAsStateWithLifecycle()
     val shopping by viewModel.shopping.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Einkauf") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Einkauf") },
+                actions = { SettingsButton(onClick = onOpenSettings) }
+            )
+        }
     ) { innerPadding ->
         Column(modifier = Modifier
             .fillMaxSize()
