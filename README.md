@@ -80,10 +80,10 @@ Plan lunch and dinner for each day, choose how many people are eating, and let t
 - [x] Bottom navigation (Recipes, Products, Plan, Pantry)
 - [x] Product overview (fix names, categories, units)
 - [x] Weekly meal plan
-- [x] Pantry
+- [ ] Pantry
 - [x] Shopping list
 - [x] Reminders
-- [x] Pantry-based suggestions
+- [ ] Pantry-based suggestions
 - [ ] Recipe import via link
 - [ ] UI design
 - [ ] Possible release on Google Play
