@@ -39,7 +39,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeType
-import androidx.compose.runtime.mutableIntStateOf
+import de.nikki.mymealapp.data.model.RecipeCategory
+import de.nikki.mymealapp.data.model.fullLabel
+import de.nikki.mymealapp.ui.SelectDropdown
 import de.nikki.mymealapp.ui.SettingsButton
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,8 +104,8 @@ fun RecipeListScreen(
             title = "Neues Rezept",
             existingNames = recipes.map { it.name },
             onDismiss = { showDialog = false },
-            onSave = { name, type, side, sauce ->
-                viewModel.addRecipe(name, type, side, sauce)
+            onSave = { name, type, side, sauce, category ->
+                viewModel.addRecipe(name, type, side, sauce, category)
                 showDialog = false
             }
         )
@@ -168,6 +170,7 @@ fun RecipeCard(
 
 fun recipeSummary(recipe: Recipe): String {
     val parts = mutableListOf<String>()
+    parts += recipe.category.fullLabel
     parts += if (recipe.type == RecipeType.MAIN) "Hauptgericht" else "Beilage"
     if (recipe.includesSide) parts += "mit Beilage"
     if (recipe.includesSauce) parts += "mit Soße"
@@ -182,13 +185,15 @@ fun RecipeDialog(
     initialType: RecipeType = RecipeType.MAIN,
     initialIncludesSide: Boolean = false,
     initialIncludesSauce: Boolean = false,
+    initialCategory: RecipeCategory = RecipeCategory.SONSTIGES,
     onDismiss: () -> Unit,
-    onSave: (String, RecipeType, Boolean, Boolean) -> Unit
+    onSave: (String, RecipeType, Boolean, Boolean, RecipeCategory) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     var type by rememberSaveable { mutableStateOf(initialType) }
     var includesSide by rememberSaveable { mutableStateOf(initialIncludesSide) }
     var includesSauce by rememberSaveable { mutableStateOf(initialIncludesSauce) }
+    var category by rememberSaveable { mutableStateOf(initialCategory) }
 
     val nameTaken = existingNames.any { it.equals(name.trim(), ignoreCase = true) }
     val isValid = name.isNotBlank() && !nameTaken
@@ -221,6 +226,13 @@ fun RecipeDialog(
                     )
                     Text("Beilage")
                 }
+                Text("Kategorie", style = MaterialTheme.typography.bodySmall)
+                SelectDropdown(
+                    selected = category,
+                    options = RecipeCategory.entries,
+                    optionText = { it.fullLabel },
+                    onSelect = { category = it }
+                )
                 // Die Häkchen gibt es nur bei Hauptgerichten
                 if (type == RecipeType.MAIN) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -236,7 +248,7 @@ fun RecipeDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(name, type, includesSide, includesSauce) },
+                onClick = { onSave(name, type, includesSide, includesSauce, category) },
                 enabled = isValid
             ) {
                 Text("Speichern")

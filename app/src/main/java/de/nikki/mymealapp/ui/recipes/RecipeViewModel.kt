@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.nikki.mymealapp.data.AppDatabase
 import de.nikki.mymealapp.data.model.Recipe
+import de.nikki.mymealapp.data.model.RecipeCategory
 import de.nikki.mymealapp.data.model.RecipeType
 import de.nikki.mymealapp.data.model.normalized
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,7 +27,8 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
         name: String,
         type: RecipeType,
         includesSide: Boolean,
-        includesSauce: Boolean
+        includesSauce: Boolean,
+        category: RecipeCategory
     ) {
         viewModelScope.launch {
             dao.insert(
@@ -34,7 +36,8 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
                     name = name.trim(),
                     type = type,
                     includesSide = includesSide,
-                    includesSauce = includesSauce
+                    includesSauce = includesSauce,
+                    category = category
                 ).normalized()
             )
         }

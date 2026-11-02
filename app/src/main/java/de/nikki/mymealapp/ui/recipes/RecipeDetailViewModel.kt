@@ -10,6 +10,7 @@ import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
 import de.nikki.mymealapp.data.model.Product
 import de.nikki.mymealapp.data.model.Recipe
+import de.nikki.mymealapp.data.model.RecipeCategory
 import de.nikki.mymealapp.data.model.RecipeIngredient
 import de.nikki.mymealapp.data.model.RecipeType
 import de.nikki.mymealapp.data.model.SideSuggestion
@@ -79,7 +80,8 @@ class RecipeDetailViewModel(
         name: String,
         type: RecipeType,
         includesSide: Boolean,
-        includesSauce: Boolean
+        includesSauce: Boolean,
+        category: RecipeCategory
     ) {
         viewModelScope.launch {
             val current = recipeDao.getById(recipeId) ?: return@launch
@@ -88,7 +90,8 @@ class RecipeDetailViewModel(
                     name = name.trim(),
                     type = type,
                     includesSide = includesSide,
-                    includesSauce = includesSauce
+                    includesSauce = includesSauce,
+                    category = category
                 ).normalized()
             )
         }

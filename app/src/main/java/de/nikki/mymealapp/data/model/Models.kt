@@ -14,13 +14,14 @@ data class Product(
     val defaultUnit: MeasureUnit
 )
 
-@Entity(tableName = "recipes")
+@Entity(tableName = "recipes", indices = [Index(value = ["name"], unique = true)])
 data class Recipe(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val type: RecipeType = RecipeType.MAIN,
     val includesSide: Boolean = false,      // braucht keine Beilage, z. B. Lasagne, Chilli
     val includesSauce: Boolean = false,     //z.B. Lendentopf, Gulasch
+    val category: RecipeCategory = RecipeCategory.SONSTIGES,
     val instructions: String = "",
     val sourceUrl: String? = null           // z. B. Chefkoch-Link, darf leer sein
 )
