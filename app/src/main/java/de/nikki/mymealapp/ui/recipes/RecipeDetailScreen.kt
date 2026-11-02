@@ -176,9 +176,10 @@ fun RecipeDetailScreen(
                 initialType = r.type,
                 initialIncludesSide = r.includesSide,
                 initialIncludesSauce = r.includesSauce,
+                initialCategory = r.category,
                 onDismiss = { showEditDialog = false },
-                onSave = { name, type, side, sauce ->
-                    viewModel.updateRecipe(name, type, side, sauce)
+                onSave = { name, type, side, sauce, category ->
+                    viewModel.updateRecipe(name, type, side, sauce, category)
                     showEditDialog = false
                 }
             )
