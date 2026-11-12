@@ -34,10 +34,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.IngredientLine
 import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
@@ -79,11 +81,11 @@ fun RecipeDetailScreen(
             TopAppBar(
                 title = { Text(recipe?.name ?: "") },
                 navigationIcon = {
-                    TextButton(onClick = onBack) { Text("Zurück") }
+                    TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
                 },
                 actions = {
-                    TextButton(onClick = { showEditDialog = true }) { Text("Bearbeiten") }
-                    TextButton(onClick = { viewModel.duplicate(onOpenRecipe) }) { Text("Kopieren") }
+                    TextButton(onClick = { showEditDialog = true }) { Text(stringResource(R.string.action_edit)) }
+                    TextButton(onClick = { viewModel.duplicate(onOpenRecipe) }) { Text(stringResource(R.string.action_copy)) }
                 }
             )
         },
@@ -292,11 +294,11 @@ fun AddIngredientDialog(
                 onClick = { amount?.let { onSave(name, it, unit, category) } },
                 enabled = isValid
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
@@ -355,11 +357,11 @@ fun EditIngredientDialog(
                 },
                 enabled = isValid
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
@@ -396,7 +398,7 @@ fun AddSuggestionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Fertig") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) }
         }
     )
 }

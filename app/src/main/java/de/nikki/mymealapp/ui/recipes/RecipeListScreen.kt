@@ -34,13 +34,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeType
 import de.nikki.mymealapp.data.model.RecipeCategory
-import de.nikki.mymealapp.data.model.fullLabel
+import de.nikki.mymealapp.ui.fullLabel
 import de.nikki.mymealapp.ui.SelectDropdown
 import de.nikki.mymealapp.ui.SettingsButton
 
@@ -133,11 +135,11 @@ fun RecipeListScreen(
                     viewModel.deleteRecipe(recipe)
                     recipeToDelete = null
                 }) {
-                    Text("Löschen")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { recipeToDelete = null }) { Text("Abbrechen") }
+                TextButton(onClick = { recipeToDelete = null }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }
@@ -162,18 +164,19 @@ fun RecipeCard(
                 Text(recipeSummary(recipe), style = MaterialTheme.typography.bodySmall)
             }
             TextButton(onClick = onDelete) {
-                Text("Löschen")
+                Text(stringResource(R.string.action_delete))
             }
         }
     }
 }
 
+@Composable
 fun recipeSummary(recipe: Recipe): String {
     val parts = mutableListOf<String>()
-    parts += recipe.category.fullLabel
-    parts += if (recipe.type == RecipeType.MAIN) "Hauptgericht" else "Beilage"
-    if (recipe.includesSide) parts += "mit Beilage"
-    if (recipe.includesSauce) parts += "mit Soße"
+    parts += recipe.category.fullLabel()
+    parts += if (recipe.type == RecipeType.MAIN) stringResource(R.string.recipe_type_main) else "Beilage"
+    if (recipe.includesSide) parts += stringResource(R.string.with_side)
+    if (recipe.includesSauce) parts += stringResource(R.string.with_sauce)
     return parts.joinToString(", ")
 }
 
@@ -206,7 +209,7 @@ fun RecipeDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.label_name)) },
                     singleLine = true,
                     isError = nameTaken,
                     supportingText = {
@@ -218,19 +221,19 @@ fun RecipeDialog(
                         selected = type == RecipeType.MAIN,
                         onClick = { type = RecipeType.MAIN }
                     )
-                    Text("Hauptgericht")
+                    Text(stringResource(R.string.recipe_type_main))
                     Spacer(modifier = Modifier.width(16.dp))
                     RadioButton(
                         selected = type == RecipeType.SIDE,
                         onClick = { type = RecipeType.SIDE }
                     )
-                    Text("Beilage")
+                    Text(stringResource(R.string.recipe_type_side))
                 }
                 Text("Kategorie", style = MaterialTheme.typography.bodySmall)
                 SelectDropdown(
                     selected = category,
                     options = RecipeCategory.entries,
-                    optionText = { it.fullLabel },
+                    optionText = { it.fullLabel() },
                     onSelect = { category = it }
                 )
                 // Die Häkchen gibt es nur bei Hauptgerichten
@@ -251,11 +254,11 @@ fun RecipeDialog(
                 onClick = { onSave(name, type, includesSide, includesSauce, category) },
                 enabled = isValid
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }

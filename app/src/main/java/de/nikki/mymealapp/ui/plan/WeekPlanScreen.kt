@@ -36,9 +36,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.model.MealType
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeType
@@ -49,8 +51,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val dayFormatter = DateTimeFormatter.ofPattern("EEEE, dd.MM.", Locale.GERMANY)
-private val rangeFormatter = DateTimeFormatter.ofPattern("EE dd.MM.", Locale.GERMANY)
+private val dayFormatter = DateTimeFormatter.ofPattern("EEEE, dd.MM.", Locale.getDefault())
+private val rangeFormatter = DateTimeFormatter.ofPattern("EE dd.MM.", Locale.getDefault())
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -156,8 +158,8 @@ fun DayCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(day.date.format(dayFormatter), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(4.dp))
-            MealRow(label = "Mittag", meal = day.lunch, onClick = { onSlotClick(MealType.LUNCH) })
-            MealRow(label = "Abend", meal = day.dinner, onClick = { onSlotClick(MealType.DINNER) })
+            MealRow(label = stringResource(R.string.meal_lunch), meal = day.lunch, onClick = { onSlotClick(MealType.LUNCH) })
+            MealRow(label = stringResource(R.string.meal_dinner), meal = day.dinner, onClick = { onSlotClick(MealType.DINNER) })
         }
     }
 }
@@ -185,7 +187,7 @@ fun mealSummary(meal: PlannedMeal?): String {
     val parts = mutableListOf<String>()
     meal.main?.let { main ->
         parts += if (meal.side != null) "${main.name} + ${meal.side.name}" else main.name
-        if (meal.entry.withSauce) parts += "mit Soße"
+        if (meal.entry.withSauce) parts += stringResource(R.string.with_sauce)
         parts += "${meal.entry.persons} Pers."
     }
     meal.entry.note?.let { parts += it }
@@ -235,14 +237,14 @@ fun MealDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text("${if (mealType == MealType.LUNCH) "Mittag" else "Abend"}, ${date.format(dayFormatter)}")
+            Text("${if (mealType == MealType.LUNCH) stringResource(R.string.meal_lunch) else stringResource(R.string.meal_dinner)}, ${date.format(dayFormatter)}")
         },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Hauptgericht", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.recipe_type_main), style = MaterialTheme.typography.bodySmall)
                 SelectDropdown(
                     selected = main,
                     options = mainOptions,
@@ -251,7 +253,7 @@ fun MealDialog(
                 )
 
                 if (main != null && !main.includesSide) {
-                    Text("Beilage", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.recipe_type_side), style = MaterialTheme.typography.bodySmall)
                     SelectDropdown(
                         selected = side,
                         options = sideOptions,
@@ -277,7 +279,7 @@ fun MealDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Switch(checked = withSauce, onCheckedChange = { withSauce = it })
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Mit Soße")
+                        Text(stringResource(R.string.plan_with_sauce))
                     }
                 }
 
@@ -298,15 +300,15 @@ fun MealDialog(
                 onClick = { onSave(persons, mainId, sideId, withSauce, note) },
                 enabled = canSave
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             Row {
                 if (existing != null) {
-                    TextButton(onClick = onClear) { Text("Leeren") }
+                    TextButton(onClick = onClear) { Text(stringResource(R.string.action_clear)) }
                 }
-                TextButton(onClick = onDismiss) { Text("Abbrechen") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         }
     )

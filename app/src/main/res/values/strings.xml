@@ -1,3 +1,174 @@
 <resources>
     <string name="app_name">myMealApp</string>
+
+    <!-- Allgemein -->
+    <string name="action_save">Speichern</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_back">Zurück</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_copy">Kopieren</string>
+    <string name="action_done">Fertig</string>
+    <string name="action_ok">OK</string>
+    <string name="action_clear">Leeren</string>
+    <string name="label_name">Name</string>
+    <string name="meal_lunch">Mittag</string>
+    <string name="meal_dinner">Abend</string>
+    <string name="recipe_type_main">Hauptgericht</string>
+    <string name="recipe_type_side">Beilage</string>
+    <string name="with_side">mit Beilage</string>
+    <string name="with_sauce">mit Soße</string>
+    <string name="persons_amounts_for">Mengen für</string>
+    <plurals name="persons_word">
+        <item quantity="one">Person</item>
+        <item quantity="other">Pers.</item>
+    </plurals>
+    <plurals name="persons_short">
+        <item quantity="one">%d Pers.</item>
+        <item quantity="other">%d Pers.</item>
+    </plurals>
+    <plurals name="amount_for_persons">
+        <item quantity="one">Menge für %d Person</item>
+        <item quantity="other">Menge für %d Personen</item>
+    </plurals>
+
+    <!-- Einstellungen -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_permission_missing">Benachrichtigungen sind nicht erlaubt. Ohne Erlaubnis kann dich die App nicht erinnern.</string>
+    <string name="settings_permission_allow">Erlauben</string>
+    <string name="settings_system_settings">System-Einstellungen</string>
+    <string name="settings_time">%1$s Uhr</string>
+    <string name="settings_test_notification">Test-Benachrichtigung senden</string>
+
+    <!-- Navigation -->
+    <string name="nav_plan">Wochenplan</string>
+    <string name="nav_shopping">Einkauf</string>
+    <string name="nav_recipes">Rezepte</string>
+    <string name="nav_products">Artikel</string>
+
+    <!-- Wochenplan -->
+    <string name="plan_title">Wochenplan</string>
+    <string name="plan_dialog_title">%1$s, %2$s</string>
+    <string name="plan_nothing">– nichts –</string>
+    <string name="plan_no_side">– keine –</string>
+    <string name="plan_more_sides">Weitere Beilagen zeigen</string>
+    <string name="plan_with_sauce">Mit Soße</string>
+    <string name="plan_persons">Personen</string>
+    <string name="plan_note">Notiz (optional)</string>
+
+    <!-- Einkauf -->
+    <string name="shopping_title">Einkauf</string>
+    <string name="shopping_missing_ingredients">Für %1$s sind noch keine Zutaten hinterlegt.</string>
+    <string name="shopping_sauce_days">Mit Soße geplant: %1$s. Denk an die Zutaten!</string>
+    <string name="shopping_empty">Für diese Woche sind noch keine Zutaten geplant.</string>
+
+    <!-- Artikel -->
+    <string name="products_title">Artikel</string>
+    <string name="products_empty">Noch keine Artikel. Sie entstehen automatisch, wenn du einem Rezept Zutaten hinzufügst.</string>
+    <string name="product_edit_title">Artikel bearbeiten</string>
+    <string name="product_name_taken">Diesen Artikel gibt es schon</string>
+    <string name="product_department">Abteilung</string>
+    <string name="product_default_unit">Standard-Einheit</string>
+    <string name="product_delete">Artikel löschen</string>
+    <string name="product_not_deletable">Wird %1$s verwendet und kann deshalb nicht gelöscht werden.</string>
+    <string name="usage_none">nicht verwendet</string>
+    <plurals name="usage_recipes">
+        <item quantity="one">in einem Rezept</item>
+        <item quantity="other">in %d Rezepten</item>
+    </plurals>
+
+    <!-- Rezeptliste -->
+    <string name="recipes_title">Rezepte</string>
+    <string name="recipes_add">+ Rezept</string>
+    <string name="recipes_empty">Noch keine Rezepte. Leg dein erstes an!</string>
+    <string name="recipe_new">Neues Rezept</string>
+    <string name="recipe_edit">Rezept bearbeiten</string>
+    <string name="recipe_delete_title">Rezept löschen?</string>
+    <string name="recipe_delete_text">„%1$s“ und alle seine Zutaten werden gelöscht.</string>
+    <string name="recipe_delete_plan_warning">Achtung: Das Rezept steht noch %1$d× im Wochenplan. Diese Plätze werden danach leer.</string>
+    <string name="recipe_name_taken">Dieses Rezept gibt es schon</string>
+    <string name="recipe_category">Kategorie</string>
+    <string name="recipe_includes_side">Bringt Beilage mit</string>
+    <string name="recipe_includes_sauce">Bringt Soße mit</string>
+    <string name="recipe_copy_word">Kopie</string>
+
+    <!-- Rezept-Detail -->
+    <string name="ingredient_add">+ Zutat</string>
+    <string name="section_ingredients">Zutaten</string>
+    <string name="ingredients_empty">Noch keine Zutaten.</string>
+    <string name="section_side_suggestions">Passt gut zu</string>
+    <string name="suggestions_empty">Noch keine Vorschläge.</string>
+    <string name="suggestion_add">+ Beilage vorschlagen</string>
+    <string name="ingredient_add_title">Zutat hinzufügen</string>
+    <string name="ingredient_product">Artikel</string>
+    <string name="ingredient_amount">Menge</string>
+    <string name="ingredient_department_new">Abteilung (neuer Artikel):</string>
+    <string name="ingredient_department">Abteilung: %1$s</string>
+    <string name="suggestions_title">Passende Beilagen</string>
+    <string name="suggestions_show_all">Alle Rezepte zeigen</string>
+    <string name="suggestions_none_left">Keine weiteren Beilagen vorhanden.</string>
+
+    <!-- Einheiten -->
+    <string name="unit_gram">g</string>
+    <string name="unit_kilogram">kg</string>
+    <string name="unit_milliliter">ml</string>
+    <string name="unit_liter">l</string>
+    <string name="unit_piece">Stk.</string>
+    <string name="unit_tablespoon">EL</string>
+    <string name="unit_teaspoon">TL</string>
+    <string name="unit_pinch">Prise</string>
+    <string name="unit_package">Pck.</string>
+
+    <!-- Supermarkt-Abteilungen -->
+    <string name="dept_produce">Obst &amp; Gemüse</string>
+    <string name="dept_bakery">Brot &amp; Backwaren</string>
+    <string name="dept_chilled">Kühlregal</string>
+    <string name="dept_meat_fish">Fleisch &amp; Fisch</string>
+    <string name="dept_dry">Trockenware</string>
+    <string name="dept_spices">Gewürze</string>
+    <string name="dept_frozen">Tiefkühl</string>
+    <string name="dept_drinks">Getränke</string>
+    <string name="dept_other">Sonstiges</string>
+
+    <!-- Rezept-Oberkategorien -->
+    <string name="group_meat">Fleischgerichte</string>
+    <string name="group_fish">Fischgerichte</string>
+    <string name="group_baked">Backware</string>
+    <string name="group_potato">Kartoffelgerichte</string>
+    <string name="group_pasta">Nudelgerichte</string>
+    <string name="group_rice">Reisgerichte</string>
+    <string name="group_soup">Suppen &amp; Eintöpfe</string>
+    <string name="group_casserole">Auflauf</string>
+    <string name="group_veggie">Veggie / Vegan</string>
+    <string name="group_vegetables">Gemüse</string>
+    <string name="group_salad">Salate</string>
+    <string name="group_other">Sonstiges</string>
+
+    <!-- Rezept-Unterkategorien (nur für Gruppen mit mehreren) -->
+    <string name="cat_beef">Rind</string>
+    <string name="cat_pork">Schwein</string>
+    <string name="cat_poultry">Geflügel</string>
+    <string name="cat_lamb">Lamm</string>
+    <string name="cat_game">Wild</string>
+    <string name="cat_minced">Hackfleisch</string>
+    <string name="cat_spaghetti">Spaghetti</string>
+    <string name="cat_short_pasta">Kurze Nudeln</string>
+    <string name="cat_ribbon_pasta">Bandnudeln</string>
+    <string name="cat_filled_pasta">Gefüllte Nudeln</string>
+    <string name="cat_spaetzle">Spätzle &amp; Schupfnudeln</string>
+    <string name="cat_vegetarian">Vegetarisch</string>
+    <string name="cat_vegan">Vegan</string>
+    <string name="category_full_label">%1$s > %2$s</string>
+
+    <!-- Erinnerungen -->
+    <string name="reminder_planning_label">Wochenplan</string>
+    <string name="reminder_planning_description">Erinnert dich daran, die nächste Woche zu planen.</string>
+    <string name="reminder_planning_title">Zeit, deine Essenswoche zu planen.</string>
+    <string name="reminder_planning_text">Was gibt\'s nächste Woche? Plane jetzt deine Mahlzeiten.</string>
+    <string name="reminder_shopping_label">Einkauf</string>
+    <string name="reminder_shopping_description">Erinnert dich an deinen Einkaufstag. Mit diesem Tag beginnt auch deine Planungswoche.</string>
+    <string name="reminder_shopping_title">Heute ist Einkaufstag.</string>
+    <string name="reminder_shopping_text">Deine Einkaufsliste für diese Woche wartet in der App.</string>
+    <string name="notification_channel_name">Erinnerungen</string>
+    <string name="notification_channel_description">Erinnerungen an Wochenplanung und Einkauf</string>
 </resources>
