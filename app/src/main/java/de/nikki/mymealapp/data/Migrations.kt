@@ -13,7 +13,7 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         //      z.B. "Schnitzel (7)". Sonst würde Schritt 3 scheitern
         db.execSQL(
             """
-               UPDATE recipes SET name = name || ' (' || id || ')' 
+               UPDATE recipes SET name = name || ' (' || id || ')'
                WHERE id NOT IN (SELECT MIN(id) FROM recipes GROUP BY name)
             """
         )
