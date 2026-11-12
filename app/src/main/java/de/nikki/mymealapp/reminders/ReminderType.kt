@@ -26,7 +26,7 @@ enum class ReminderType(
     SHOPPING(
         key = "shopping",
         label = "Einkauf",
-        description = "Erinnert dich an deinen Einkaufstag.",
+        description = "Erinnert dich an deinen Einkaufstag. Mit diesem Tag beginnt auch deine Planungswoche",
         defaultDay = DayOfWeek.MONDAY,
         defaultTime = LocalTime.of(15,0),
         notificationTitle = "Heute ist Einkaufstag.",

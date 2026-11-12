@@ -4,10 +4,12 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.nikki.mymealapp.data.AppDatabase
+import de.nikki.mymealapp.data.SettingsRepository
 import de.nikki.mymealapp.data.model.MealPlanEntry
 import de.nikki.mymealapp.data.model.MealType
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.domain.planningWeekStart
+import de.nikki.mymealapp.ui.WeekNavigator
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,19 +42,19 @@ class WeekPlanViewModel(application: Application) : AndroidViewModel(application
     private val mealPlanDao = db.mealPlanDao()
 
     // Welche Woche wird gerade angezeigt?
-    private val _weekStart = MutableStateFlow(planningWeekStart())
-    val weekStart: StateFlow<LocalDate> = _weekStart.asStateFlow()
+    private val week = WeekNavigator(SettingsRepository(application).settings, viewModelScope)
+    val weekStart: StateFlow<LocalDate> = week.weekStart
 
     val recipes: StateFlow<List<Recipe>> = db.recipeDao().getAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // Wechselt die Woche, wird automatisch die neue Woche aus der Datenbank geladen
-    private val entries = _weekStart.flatMapLatest { start ->
+    private val entries = weekStart.flatMapLatest { start ->
         mealPlanDao.getForRange(start, start.plusDays(6))
     }
 
     // Woche + Einträge + Rezepte zusammengesetzt zu 7 fertigen Tagen
-    val days: StateFlow<List<DayPlan>> = combine(_weekStart, entries, recipes) { start, entries, recipes ->
+    val days: StateFlow<List<DayPlan>> = combine(weekStart, entries, recipes) { start, entries, recipes ->
         val recipesById = recipes.associateBy { it.id }
 
         fun mealFor(date: LocalDate, type: MealType): PlannedMeal? =
@@ -84,17 +86,11 @@ class WeekPlanViewModel(application: Application) : AndroidViewModel(application
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    fun previousWeek() {
-        _weekStart.value = _weekStart.value.minusWeeks(1)
-    }
+    fun previousWeek() = week.previous()
 
-    fun nextWeek() {
-        _weekStart.value = _weekStart.value.plusWeeks(1)
-    }
+    fun nextWeek() = week.next()
 
-    fun currentWeek() {
-        _weekStart.value = planningWeekStart()
-    }
+    fun currentWeek() = week.current()
 
     fun saveMeal(
         date: LocalDate,
