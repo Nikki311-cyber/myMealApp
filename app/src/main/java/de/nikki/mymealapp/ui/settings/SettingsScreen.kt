@@ -13,10 +13,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.ReminderSettings
 import de.nikki.mymealapp.reminders.ReminderType
 import de.nikki.mymealapp.reminders.hasNotificationPermission
@@ -55,8 +57,8 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Einstellungen") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Zurück") } }
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) } }
             )
         }
     ) { innnerPadding ->
@@ -70,17 +72,17 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (!hasPermission) {
-                    HintCard("Benachrichtigungen sind nicht erlaubt. Ohne Erlaubnis kann dich die App nicht erinnern.")
+                    HintCard(stringResource(R.string.settings_permission_missing))
                     Row {
                         TextButton(onClick = {
                             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }) { Text("Erlauben") }
+                        }) { Text(stringResource(R.string.settings_permission_allow)) }
                         TextButton(onClick = {
                             // Falls Android nicht mehr fragt: direkt in die System-Einstellungen
                             val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                             context.startActivity(intent)
-                        }) { Text("System-Einstellungen") }
+                        }) { Text(stringResource(R.string.settings_system_settings)) }
                     }
                 }
 
@@ -114,8 +116,8 @@ fun ReminderSection(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(type.label, style = MaterialTheme.typography.titleMedium)
-                    Text(type.description, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(type.labelRes), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(type.descriptionRes), style = MaterialTheme.typography.bodySmall)
                 }
                 Switch(
                     checked = reminder.enabled,
@@ -131,15 +133,16 @@ fun ReminderSection(
                     SelectDropdown(
                         selected = reminder.day,
                         options = DayOfWeek.values().toList(),
-                        optionText = { it.getDisplayName(TextStyle.FULL, Locale.GERMAN) },
+                        optionText = { it.getDisplayName(TextStyle.FULL, Locale.getDefault()) },
                         onSelect = { onChange(reminder.copy(day = it)) }
                     )
                     OutlinedButton(onClick = { showTimePicker = true }) {
-                        Text("${reminder.time.format(timeFormatter)} Uhr")
+                        val time = reminder.time.format(timeFormatter)
+                        Text(stringResource(R.string.settings_time, time))
                     }
                 }
                 TextButton(onClick = onTest) {
-                    Text("Test-Benachrichtigung senden")
+                    Text(stringResource(R.string.settings_test_notification))
                 }
             }
         }
@@ -158,10 +161,10 @@ fun ReminderSection(
                 TextButton(onClick = {
                     onChange(reminder.copy(time = LocalTime.of(state.hour, state.minute)))
                     showTimePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.action_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("Abbrechen") }
+                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }

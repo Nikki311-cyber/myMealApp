@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.AppDatabase
 import de.nikki.mymealapp.data.IngredientLine
 import de.nikki.mymealapp.data.model.Category
@@ -113,14 +114,19 @@ class RecipeDetailViewModel(
         viewModelScope.launch {
             val original = recipeDao.getById(recipeId) ?: return@launch
             val newId = db.withTransaction {
+                // "Kopie" bzw. "Copy", je nach Sprache des Handys
+                val copyWord = getApplication<Application>().getString(R.string.recipe_copy_word)
+
                 // Vorhandenen Zusatz wie " (Kopie)" oder " (Kopie 2)" entfernen
-                val baseName = original.name.replace(Regex("""\s*\(Kopie( \d+)?\)$"""), "")
+                val baseName = original.name.replace(
+                    Regex("""\s*\(${Regex.escape(copyWord)}( \d+)?\)$"""), ""
+                )
 
                 // "Schnitzel (Kopie)", "Schnitzel (Kopie 2)", "Schnitzel (Kopie 3)" ...
-                var newName = "$baseName (Kopie)"
+                var newName = "$baseName ($copyWord)"
                 var counter = 2
                 while (recipeDao.countByName(newName) > 0) {
-                    newName = "$baseName (Kopie $counter)"
+                    newName = "$baseName ($copyWord $counter)"
                     counter++
                 }
 

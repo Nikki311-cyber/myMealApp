@@ -34,10 +34,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.IngredientLine
 import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
@@ -79,17 +82,17 @@ fun RecipeDetailScreen(
             TopAppBar(
                 title = { Text(recipe?.name ?: "") },
                 navigationIcon = {
-                    TextButton(onClick = onBack) { Text("Zurück") }
+                    TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
                 },
                 actions = {
-                    TextButton(onClick = { showEditDialog = true }) { Text("Bearbeiten") }
-                    TextButton(onClick = { viewModel.duplicate(onOpenRecipe) }) { Text("Kopieren") }
+                    TextButton(onClick = { showEditDialog = true }) { Text(stringResource(R.string.action_edit)) }
+                    TextButton(onClick = { viewModel.duplicate(onOpenRecipe) }) { Text(stringResource(R.string.action_copy)) }
                 }
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { showDialog = true }) {
-                Text("+ Zutat")
+                Text(stringResource(R.string.ingredient_add))
             }
         }
     ) { innerPadding ->
@@ -104,10 +107,10 @@ fun RecipeDetailScreen(
                 PersonsStepper(persons = persons, onChange = { persons = it })
             }
 
-            item { SectionHeader("Zutaten") }
+            item { SectionHeader(stringResource(R.string.section_ingredients)) }
 
             if (ingredients.isEmpty()) {
-                item { Text("Noch keine Zutaten.") }
+                item { Text(stringResource(R.string.ingredients_empty)) }
             } else {
                 items(ingredients, key = { it.id }) { line ->
                     Row(
@@ -129,11 +132,11 @@ fun RecipeDetailScreen(
             // Vorschläge nur bei Hauptgerichten, die überhaupt eine Beilage brauchen
             val r = recipe
             if (r != null && r.type == RecipeType.MAIN && !r.includesSide) {
-                item { SectionHeader("Passt gut zu") }
+                item { SectionHeader(stringResource(R.string.section_side_suggestions)) }
 
                 if (suggestedSides.isEmpty()) {
                     item {
-                        Text("Noch keine Vorschläge.", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.suggestions_empty), style = MaterialTheme.typography.bodySmall)
                     }
                 }
 
@@ -148,7 +151,7 @@ fun RecipeDetailScreen(
 
                 item {
                     TextButton(onClick = { showSuggestionDialog = true }) {
-                        Text("+ Beilage vorschlagen")
+                        Text(stringResource(R.string.suggestion_add))
                     }
                 }
             }
@@ -170,7 +173,7 @@ fun RecipeDetailScreen(
     if (showEditDialog) {
         recipe?.let { r ->
             RecipeDialog(
-                title = "Rezept bearbeiten",
+                title = stringResource(R.string.recipe_edit),
                 existingNames = allRecipes.filter { it.id != r.id }.map { it.name },
                 initialName = r.name,
                 initialType = r.type,
@@ -231,17 +234,17 @@ fun AddIngredientDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Zutat hinzufügen") },
+        title = { Text(stringResource(R.string.ingredient_add_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Menge für $persons ${if (persons == 1) "Person" else "Personen"}",
+                    text = pluralStringResource(R.plurals.amount_for_persons, persons, persons),
                     style = MaterialTheme.typography.bodySmall
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Artikel") },
+                    label = { Text(stringResource(R.string.ingredient_product)) },
                     singleLine = true
                 )
                 suggestions.forEach { product ->
@@ -259,7 +262,7 @@ fun AddIngredientDialog(
                     OutlinedTextField(
                         value = amountText,
                         onValueChange = { amountText = it },
-                        label = { Text("Menge") },
+                        label = { Text(stringResource(R.string.ingredient_amount)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f)
@@ -272,7 +275,7 @@ fun AddIngredientDialog(
                     )
                 }
                 if (existing == null) {
-                    Text("Abteilung (neuer Artikel):", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.ingredient_department_new), style = MaterialTheme.typography.bodySmall)
                     SelectDropdown(
                         selected = category,
                         options = Category.entries,
@@ -281,7 +284,7 @@ fun AddIngredientDialog(
                     )
                 } else {
                     Text(
-                        text = "Abteilung: ${existing.category.label()}",
+                        text = stringResource(R.string.ingredient_department, existing.category.label()),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -292,11 +295,11 @@ fun AddIngredientDialog(
                 onClick = { amount?.let { onSave(name, it, unit, category) } },
                 enabled = isValid
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
@@ -321,7 +324,7 @@ fun EditIngredientDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Menge für $persons ${if (persons == 1) "Person" else "Personen"}",
+                    text = pluralStringResource(R.plurals.amount_for_persons, persons, persons),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Row(
@@ -331,7 +334,7 @@ fun EditIngredientDialog(
                     OutlinedTextField(
                         value = amountText,
                         onValueChange = { amountText = it },
-                        label = { Text("Menge") },
+                        label = { Text(stringResource(R.string.ingredient_amount)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f)
@@ -355,11 +358,11 @@ fun EditIngredientDialog(
                 },
                 enabled = isValid
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
@@ -378,15 +381,15 @@ fun AddSuggestionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Passende Beilagen") },
+        title = { Text(stringResource(R.string.suggestions_title)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = showAll, onCheckedChange = { showAll = it })
-                    Text("Alle Rezepte zeigen")
+                    Text(stringResource(R.string.suggestions_show_all))
                 }
                 if (candidates.isEmpty()) {
-                    Text("Keine weiteren Beilagen vorhanden.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.suggestions_none_left), style = MaterialTheme.typography.bodySmall)
                 }
                 candidates.forEach { recipe ->
                     TextButton(onClick = { onPick(recipe) }) {
@@ -396,7 +399,7 @@ fun AddSuggestionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Fertig") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) }
         }
     )
 }

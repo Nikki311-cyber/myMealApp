@@ -15,49 +15,28 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
-import java.util.Locale
+import de.nikki.mymealapp.data.model.RecipeCategory
+import de.nikki.mymealapp.R
+import java.text.NumberFormat
 
-// Anzeigenamen für die Einheiten
-fun MeasureUnit.label(): String = when (this) {
-    MeasureUnit.GRAMM -> "g"
-    MeasureUnit.KILOGRAMM -> "kg"
-    MeasureUnit.MILLILITER -> "ml"
-    MeasureUnit.LITER -> "l"
-    MeasureUnit.STUECK -> "Stk."
-    MeasureUnit.ESSLOEFFEL -> "EL"
-    MeasureUnit.TEELOEFFEL -> "TL"
-    MeasureUnit.PRISE -> "Prise"
-    MeasureUnit.PACKUNG -> "Pck."
-}
-
-// Anzeigenamen für die Abteilungen
-fun Category.label(): String = when (this) {
-    Category.OBST_GEMUESE -> "Obst & Gemüse"
-    Category.BROT_BACKWAREN -> "Brot & Backwaren"
-    Category.KUEHLREGAL -> "Kühlregal"
-    Category.FLEISCH_FISCH -> "Fleisch & Fisch"
-    Category.TROCKENWARE -> "Trockenware"
-    Category.GEWUERZE -> "Gewürze"
-    Category.TIEFKUEHL -> "Tiefkühl"
-    Category.GETRAENKE -> "Getränke"
-    Category.SONSTIGES -> "Sonstiges"
-}
-
-// 500.0 -> "500", 166.666 -> "166,67", 0.5 -> "0,5"
+// 500.0 -> "500", 166.666 -> "166,67" (bzw. "166.67" auf Englisch), 0.5 -> "0,5"
 fun formatAmount(value: Double): String =
-    String.format(Locale.GERMANY, "%.2f", value)
-        .trimEnd('0')
-        .trimEnd(',')
+    NumberFormat.getNumberInstance().apply {
+        maximumFractionDigits = 2
+        isGroupingUsed = false   // "1500" statt "1.500"
+    }.format(value)
 
 // Ein Knopf, der beim Antippen eine Auswahlliste öffnet
 @Composable
 fun <T> SelectDropdown(
     selected: T,
     options: List<T>,
-    optionText: (T) -> String,
+    optionText: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -84,7 +63,7 @@ fun <T> SelectDropdown(
 fun PersonsStepper(
     persons: Int,
     onChange: (Int) -> Unit,
-    label: String = "Mengen für"
+    label: String = stringResource(R.string.persons_amounts_for)
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, modifier = Modifier.weight(1f))
@@ -99,7 +78,11 @@ fun PersonsStepper(
         OutlinedButton(onClick = { onChange(persons + 1) }) {
             Text("+")
         }
-        Text(if (persons == 1) " Person" else " Pers.")
+        // Leerzeichen am Anfang würde Android in der strings.xml entfernen, deshalb padding
+        Text(
+            text = pluralStringResource(R.plurals.persons_word, persons),
+            modifier = Modifier.padding(start = 4.dp)
+        )
     }
 }
 
@@ -130,4 +113,44 @@ fun SettingsButton(onClick: () -> Unit) {
     TextButton(onClick = onClick) {
         Text("⚙\uFE0F")
     }
+}
+
+// Anzeigenamen für die Einheiten (Texte in strings.xml)
+@Composable
+fun MeasureUnit.label(): String = stringResource(
+    when (this) {
+        MeasureUnit.GRAMM -> R.string.unit_gram
+        MeasureUnit.KILOGRAMM -> R.string.unit_kilogram
+        MeasureUnit.MILLILITER -> R.string.unit_milliliter
+        MeasureUnit.LITER -> R.string.unit_liter
+        MeasureUnit.STUECK -> R.string.unit_piece
+        MeasureUnit.ESSLOEFFEL -> R.string.unit_tablespoon
+        MeasureUnit.TEELOEFFEL -> R.string.unit_teaspoon
+        MeasureUnit.PRISE -> R.string.unit_pinch
+        MeasureUnit.PACKUNG -> R.string.unit_package
+    }
+)
+
+// Anzeigenamen für die Abteilung
+@Composable
+fun Category.label(): String = stringResource(
+    when (this) {
+        Category.OBST_GEMUESE -> R.string.dept_produce
+        Category.BROT_BACKWAREN -> R.string.dept_bakery
+        Category.KUEHLREGAL -> R.string.dept_chilled
+        Category.FLEISCH_FISCH -> R.string.dept_meat_fish
+        Category.TROCKENWARE -> R.string.dept_dry
+        Category.GEWUERZE -> R.string.dept_spices
+        Category.TIEFKUEHL -> R.string.dept_frozen
+        Category.GETRAENKE -> R.string.dept_drinks
+        Category.SONSTIGES -> R.string.dept_other
+    }
+)
+
+// "Fleischgerichte > Rind"; hat eine Gruppe nur eine Unterkategorie, nur "Fischgerichte"
+@Composable
+fun RecipeCategory.fullLabel(): String {
+    val groupName = stringResource(group.labelRes)
+    return if (RecipeCategory.entries.count { it.group == group } == 1) groupName
+    else stringResource(R.string.category_full_label, groupName, stringResource(labelRes))
 }

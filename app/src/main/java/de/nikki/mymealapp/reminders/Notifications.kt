@@ -13,11 +13,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import de.nikki.mymealapp.MainActivity
-import java.security.KeyStore
+import de.nikki.mymealapp.R
 
 // Darf die App Benachrichtigungen schicken? Vor Android 13 immer ja.
 fun hasNotificationPermission(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
 
 object Notifications {
@@ -27,10 +28,10 @@ object Notifications {
     private fun createChannel(context: Context) {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Erinnerungen",
+            context.getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Erinnerungen an Wochenplanung und Einkauf"
+            description = context.getString(R.string.notification_channel_description)
         }
         context.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(channel)
@@ -54,8 +55,8 @@ object Notifications {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_popup_reminder) // eigenes Icon kommt beim Design
-            .setContentTitle(type.notificationTitle)
-            .setContentText(type.notificationText)
+            .setContentTitle(context.getString(type.notificationTitleRes))
+            .setContentText(context.getString(type.notificationTextRes))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)    // verschwindet nach dem Antippen
             .build()

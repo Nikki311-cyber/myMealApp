@@ -24,8 +24,11 @@ import de.nikki.mymealapp.ui.shopping.ShoppingScreen
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.reminders.ReminderScheduler
 import de.nikki.mymealapp.reminders.hasNotificationPermission
 import de.nikki.mymealapp.ui.settings.SettingsScreen
@@ -45,15 +48,15 @@ object Routes {
 // Ein Eintrag in der Leiste unten
 private data class TopLevelDestination(
     val route: String,
-    val label: String,
+    @StringRes val label: Int,
     val icon: String
 )
 
 private val topLevelDestinations = listOf(
-    TopLevelDestination(Routes.PLAN, "Wochenplan", "\uD83D\uDCC5"),
-    TopLevelDestination(Routes.SHOPPING, "Einkauf", "\uD83D\uDED2"),
-    TopLevelDestination(Routes.RECIPES, "Rezepte", "\uD83C\uDF72"),
-    TopLevelDestination(Routes.PRODUCTS, "Artikel", "\uD83E\uDDFA")
+    TopLevelDestination(Routes.PLAN, R.string.nav_plan, "\uD83D\uDCC5"),
+    TopLevelDestination(Routes.SHOPPING, R.string.nav_shopping, "\uD83D\uDED2"),
+    TopLevelDestination(Routes.RECIPES, R.string.nav_recipes, "\uD83C\uDF72"),
+    TopLevelDestination(Routes.PRODUCTS, R.string.nav_products, "\uD83E\uDDFA")
 )
 
 @Composable
@@ -92,7 +95,7 @@ fun MyMealApp() {
                             }
                         },
                         icon = { Text(destination.icon) },
-                        label = { Text(destination.label) }
+                        label = { Text(stringResource(destination.label)) }
                     )
                 }
             }

@@ -36,9 +36,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.model.MealType
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeType
@@ -49,8 +52,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val dayFormatter = DateTimeFormatter.ofPattern("EEEE, dd.MM.", Locale.GERMANY)
-private val rangeFormatter = DateTimeFormatter.ofPattern("EE dd.MM.", Locale.GERMANY)
+private val dayFormatter = DateTimeFormatter.ofPattern("EEEE, dd.MM.", Locale.getDefault())
+private val rangeFormatter = DateTimeFormatter.ofPattern("EE dd.MM.", Locale.getDefault())
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +72,7 @@ fun WeekPlanScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Wochenplan") },
+                title = { Text(stringResource(R.string.plan_title)) },
                 actions = { SettingsButton(onClick = onOpenSettings) }
             )
         }
@@ -156,8 +159,8 @@ fun DayCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(day.date.format(dayFormatter), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(4.dp))
-            MealRow(label = "Mittag", meal = day.lunch, onClick = { onSlotClick(MealType.LUNCH) })
-            MealRow(label = "Abend", meal = day.dinner, onClick = { onSlotClick(MealType.DINNER) })
+            MealRow(label = stringResource(R.string.meal_lunch), meal = day.lunch, onClick = { onSlotClick(MealType.LUNCH) })
+            MealRow(label = stringResource(R.string.meal_dinner), meal = day.dinner, onClick = { onSlotClick(MealType.DINNER) })
         }
     }
 }
@@ -179,17 +182,18 @@ fun MealRow(
     }
 }
 
-// z.B. "Schnitzel + Pommes : mit Soße : 2 Pers."
+// z.B. "Schnitzel + Pommes · mit Soße · 2 Pers."
+@Composable
 fun mealSummary(meal: PlannedMeal?): String {
     if (meal == null) return "-"
     val parts = mutableListOf<String>()
     meal.main?.let { main ->
         parts += if (meal.side != null) "${main.name} + ${meal.side.name}" else main.name
-        if (meal.entry.withSauce) parts += "mit Soße"
-        parts += "${meal.entry.persons} Pers."
+        if (meal.entry.withSauce) parts += stringResource(R.string.with_sauce)
+        parts += pluralStringResource(R.plurals.persons_short, meal.entry.persons, meal.entry.persons)
     }
     meal.entry.note?.let { parts += it }
-    return parts.joinToString(" · ".ifEmpty { "-" })
+    return parts.joinToString(" · ").ifEmpty { "-" }
 }
 
 @Composable
@@ -235,29 +239,32 @@ fun MealDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text("${if (mealType == MealType.LUNCH) "Mittag" else "Abend"}, ${date.format(dayFormatter)}")
+            val mealName = stringResource(
+                if (mealType == MealType.LUNCH) R.string.meal_lunch else R.string.meal_dinner
+            )
+            Text(stringResource(R.string.plan_dialog_title, mealName, date.format(dayFormatter)))
         },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Hauptgericht", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.recipe_type_main), style = MaterialTheme.typography.bodySmall)
                 SelectDropdown(
                     selected = main,
                     options = mainOptions,
-                    optionText = { it?.name ?: "- nichts -"},
+                    optionText = { it?.name ?: stringResource(R.string.plan_nothing) },
                     onSelect = { mainId = it?.id }
                 )
 
                 if (main != null && !main.includesSide) {
-                    Text("Beilage", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.recipe_type_side), style = MaterialTheme.typography.bodySmall)
                     SelectDropdown(
                         selected = side,
                         options = sideOptions,
                         optionText = {
                             when {
-                                it == null -> "- keine -"
+                                it == null -> stringResource(R.string.plan_no_side)
                                 it.id in suggestedIds -> "★ ${it.name}"
                                 else -> it.name
                             }
@@ -268,7 +275,7 @@ fun MealDialog(
                     if(suggestedIds.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = showAllSides, onCheckedChange = { showAllSides = it })
-                            Text("Weitere Beilagen zeigen")
+                            Text(stringResource(R.string.plan_more_sides))
                         }
                     }
                 }
@@ -277,18 +284,18 @@ fun MealDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Switch(checked = withSauce, onCheckedChange = { withSauce = it })
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Mit Soße")
+                        Text(stringResource(R.string.plan_with_sauce))
                     }
                 }
 
                 if (main != null) {
-                    PersonsStepper(persons = persons, onChange = { persons = it }, label = "Personen")
+                    PersonsStepper(persons = persons, onChange = { persons = it }, label = stringResource(R.string.plan_persons))
                 }
 
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Notiz (optional)") },
+                    label = { Text(stringResource(R.string.plan_note)) },
                     singleLine = true
                 )
             }
@@ -298,15 +305,15 @@ fun MealDialog(
                 onClick = { onSave(persons, mainId, sideId, withSauce, note) },
                 enabled = canSave
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             Row {
                 if (existing != null) {
-                    TextButton(onClick = onClear) { Text("Leeren") }
+                    TextButton(onClick = onClear) { Text(stringResource(R.string.action_clear)) }
                 }
-                TextButton(onClick = onDismiss) { Text("Abbrechen") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         }
     )

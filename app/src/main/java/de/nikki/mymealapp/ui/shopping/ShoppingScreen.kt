@@ -17,8 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.model.MeasureUnit
 import de.nikki.mymealapp.domain.ShoppingLine
 import de.nikki.mymealapp.ui.SectionHeader
@@ -30,7 +32,7 @@ import de.nikki.mymealapp.ui.plan.WeekSwitcher
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", Locale.GERMAN)
+private val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,7 +46,7 @@ fun ShoppingScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Einkauf") },
+                title = { Text(stringResource(R.string.shopping_title)) },
                 actions = { SettingsButton(onClick = onOpenSettings) }
             )
         }
@@ -64,25 +66,23 @@ fun ShoppingScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (shopping.recipesWithoutIngredients.isNotEmpty()) {
+                    val names = shopping.recipesWithoutIngredients.joinToString(", ")
                     item {
-                        HintCard(
-                            "Für ${shopping.recipesWithoutIngredients.joinToString(", ")} " +
-                                "sind noch keine Zutaten hinterlegt."
-                        )
+                        HintCard(stringResource(R.string.shopping_missing_ingredients, names))
                     }
                 }
 
                 if (shopping.sauceDays.isNotEmpty()) {
                     val days = shopping.sauceDays.joinToString(", ") { it.format(weekdayFormatter) }
                     item {
-                        HintCard("Mit Soße geplant: $days. Denk an die Zutaten!")
+                        HintCard(stringResource(R.string.shopping_sauce_days, days))
                     }
                 }
 
                 if (shopping.lines.isEmpty()) {
                     item {
                         Text(
-                            text = "Für diese Woche sind noch keine Zutaten geplant.",
+                            text = stringResource(R.string.shopping_empty),
                             modifier = Modifier.padding(top = 16.dp)
                         )
                     }
@@ -106,11 +106,12 @@ fun ShoppingScreen(
 }
 
 // 1500 g -> "1,5k g", 750 g -> "750 g"
+@Composable
 fun shoppingAmount(line: ShoppingLine): String = when {
     line.unit == MeasureUnit.GRAMM && line.amount >= 1000 ->
-        "${formatAmount(line.amount / 1000 )} kg"
+        "${formatAmount(line.amount / 1000 )} ${MeasureUnit.KILOGRAMM.label()}"
     line.unit == MeasureUnit.MILLILITER && line.amount >= 1000 ->
-        "${formatAmount(line.amount / 1000 )} l"
+        "${formatAmount(line.amount / 1000 )} ${MeasureUnit.LITER.label()}"
     else ->
         "${formatAmount(line.amount)} ${line.unit.label()}"
 }

@@ -34,13 +34,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.nikki.mymealapp.R
 import de.nikki.mymealapp.data.model.Recipe
 import de.nikki.mymealapp.data.model.RecipeType
 import de.nikki.mymealapp.data.model.RecipeCategory
-import de.nikki.mymealapp.data.model.fullLabel
+import de.nikki.mymealapp.ui.fullLabel
 import de.nikki.mymealapp.ui.SelectDropdown
 import de.nikki.mymealapp.ui.SettingsButton
 
@@ -65,13 +67,13 @@ fun RecipeListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Rezepte") },
+                title = { Text(stringResource(R.string.recipes_title)) },
                 actions = { SettingsButton(onClick = onOpenSettings) }
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { showDialog = true }) {
-                Text("+ Rezept")
+                Text(stringResource(R.string.recipes_add))
             }
         }
     ) { innerPadding ->
@@ -80,7 +82,7 @@ fun RecipeListScreen(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Noch keine Rezepte. Leg dein erstes an!")
+                Text(stringResource(R.string.recipes_empty))
             }
         } else {
             LazyColumn(
@@ -101,7 +103,7 @@ fun RecipeListScreen(
 
     if (showDialog) {
         RecipeDialog(
-            title = "Neues Rezept",
+            title = stringResource(R.string.recipe_new),
             existingNames = recipes.map { it.name },
             onDismiss = { showDialog = false },
             onSave = { name, type, side, sauce, category ->
@@ -114,15 +116,14 @@ fun RecipeListScreen(
     recipeToDelete?.let { recipe ->
         AlertDialog(
             onDismissRequest = { recipeToDelete = null },
-            title = { Text("Rezept löschen?") },
+            title = { Text(stringResource(R.string.recipe_delete_title)) },
             text = {
                 Column {
-                    Text("\"${recipe.name}\" und alle seine Zutaten werden gelöscht.")
+                    Text(stringResource(R.string.recipe_delete_text, recipe.name))
                     if (planUsages > 0) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Achtung: Das Rezept steht noch ${planUsages}x im Wochenplan. " +
-                                   "Diese Plätze werden danach leer.",
+                            text = stringResource(R.string.recipe_delete_plan_warning, planUsages),
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -133,11 +134,11 @@ fun RecipeListScreen(
                     viewModel.deleteRecipe(recipe)
                     recipeToDelete = null
                 }) {
-                    Text("Löschen")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { recipeToDelete = null }) { Text("Abbrechen") }
+                TextButton(onClick = { recipeToDelete = null }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }
@@ -162,18 +163,19 @@ fun RecipeCard(
                 Text(recipeSummary(recipe), style = MaterialTheme.typography.bodySmall)
             }
             TextButton(onClick = onDelete) {
-                Text("Löschen")
+                Text(stringResource(R.string.action_delete))
             }
         }
     }
 }
 
+@Composable
 fun recipeSummary(recipe: Recipe): String {
     val parts = mutableListOf<String>()
-    parts += recipe.category.fullLabel
-    parts += if (recipe.type == RecipeType.MAIN) "Hauptgericht" else "Beilage"
-    if (recipe.includesSide) parts += "mit Beilage"
-    if (recipe.includesSauce) parts += "mit Soße"
+    parts += recipe.category.fullLabel()
+    parts += if (recipe.type == RecipeType.MAIN) stringResource(R.string.recipe_type_main) else stringResource(R.string.recipe_type_side)
+    if (recipe.includesSide) parts += stringResource(R.string.with_side)
+    if (recipe.includesSauce) parts += stringResource(R.string.with_sauce)
     return parts.joinToString(", ")
 }
 
@@ -206,11 +208,11 @@ fun RecipeDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.label_name)) },
                     singleLine = true,
                     isError = nameTaken,
                     supportingText = {
-                        if (nameTaken) Text("Dieses Rezept gibt es schon")
+                        if (nameTaken) Text(stringResource(R.string.recipe_name_taken))
                     }
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,30 +220,30 @@ fun RecipeDialog(
                         selected = type == RecipeType.MAIN,
                         onClick = { type = RecipeType.MAIN }
                     )
-                    Text("Hauptgericht")
+                    Text(stringResource(R.string.recipe_type_main))
                     Spacer(modifier = Modifier.width(16.dp))
                     RadioButton(
                         selected = type == RecipeType.SIDE,
                         onClick = { type = RecipeType.SIDE }
                     )
-                    Text("Beilage")
+                    Text(stringResource(R.string.recipe_type_side))
                 }
-                Text("Kategorie", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.recipe_category), style = MaterialTheme.typography.bodySmall)
                 SelectDropdown(
                     selected = category,
                     options = RecipeCategory.entries,
-                    optionText = { it.fullLabel },
+                    optionText = { it.fullLabel() },
                     onSelect = { category = it }
                 )
                 // Die Häkchen gibt es nur bei Hauptgerichten
                 if (type == RecipeType.MAIN) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = includesSide, onCheckedChange = { includesSide = it })
-                        Text("Bringt Beilage mit")
+                        Text(stringResource(R.string.recipe_includes_side))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = includesSauce, onCheckedChange = { includesSauce = it })
-                        Text("Bringt Soße mit")
+                        Text(stringResource(R.string.recipe_includes_sauce))
                     }
                 }
             }
@@ -251,11 +253,11 @@ fun RecipeDialog(
                 onClick = { onSave(name, type, includesSide, includesSauce, category) },
                 enabled = isValid
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }
