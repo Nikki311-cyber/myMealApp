@@ -27,7 +27,7 @@ class MigrationTest {
                 "VALUES ($id, '$name', '$type', 0, 0, '', NULL)"
 
     @Test
-    fun migraion1zu2_behaeltRezepteUndSetztKategorie() {
+    fun migration1zu2_behaeltRezepteUndSetztKategorie() {
         // Datenbank in Version 1 anlegen und füllen
         helper.createDatabase(testDb, 1).apply {
             execSQL(recipeV1(1, "Schnitzel"))
