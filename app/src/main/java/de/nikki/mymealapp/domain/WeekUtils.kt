@@ -4,12 +4,14 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
-// Der Montag der Woche, in der "date" liegt
-fun mondayOf(date: LocalDate): LocalDate =
-    date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+// Beginn der Woche, in der "date" liegt, wenn die Woche am "firstDay" beginnt.
+// Beispiel: firstDay = Donnerstag, date = Montag 09.11. -> Donnerstag 05.11.
+fun weekStartOf(date: LocalDate, firstDay: DayOfWeek): LocalDate =
+    date.with(TemporalAdjusters.previousOrSame(firstDay))
 
-// Die Woche, die man gerade planen bzw. einkaufen will:
-// sonntags ist das schon die kommende Woche
-fun planningWeekStart(today: LocalDate = LocalDate.now()): LocalDate =
-    if (today.dayOfWeek == DayOfWeek.SUNDAY) mondayOf(today).plusWeeks(1)
-    else mondayOf(today)
+// Die Woche, die man gerade planen bzw. einkaufen will. Sie beginnt am Einkaufstag.
+// Am Tag VOR dem Einkaufstag ist das schon die kommende Woche (=Planungstag).
+fun planningWeekStart(shoppingDay: DayOfWeek, today: LocalDate = LocalDate.now()): LocalDate {
+    val start = weekStartOf(today, shoppingDay)
+    return if (today.dayOfWeek == shoppingDay.minus(1)) start.plusWeeks(1) else start
+}
