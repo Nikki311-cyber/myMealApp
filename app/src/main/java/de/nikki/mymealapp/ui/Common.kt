@@ -15,12 +15,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.nikki.mymealapp.data.model.Category
 import de.nikki.mymealapp.data.model.MeasureUnit
 import de.nikki.mymealapp.data.model.RecipeCategory
-import java.util.Locale
 import de.nikki.mymealapp.R
 import java.text.NumberFormat
 
@@ -78,7 +78,11 @@ fun PersonsStepper(
         OutlinedButton(onClick = { onChange(persons + 1) }) {
             Text("+")
         }
-        Text(if (persons == 1) " Person" else " Pers.")
+        // Leerzeichen am Anfang würde Android in der strings.xml entfernen, deshalb padding
+        Text(
+            text = pluralStringResource(R.plurals.persons_word, persons),
+            modifier = Modifier.padding(start = 4.dp)
+        )
     }
 }
 

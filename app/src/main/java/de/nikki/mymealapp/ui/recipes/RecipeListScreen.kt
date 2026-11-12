@@ -67,13 +67,13 @@ fun RecipeListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Rezepte") },
+                title = { Text(stringResource(R.string.recipes_title)) },
                 actions = { SettingsButton(onClick = onOpenSettings) }
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { showDialog = true }) {
-                Text("+ Rezept")
+                Text(stringResource(R.string.recipes_add))
             }
         }
     ) { innerPadding ->
@@ -82,7 +82,7 @@ fun RecipeListScreen(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Noch keine Rezepte. Leg dein erstes an!")
+                Text(stringResource(R.string.recipes_empty))
             }
         } else {
             LazyColumn(
@@ -103,7 +103,7 @@ fun RecipeListScreen(
 
     if (showDialog) {
         RecipeDialog(
-            title = "Neues Rezept",
+            title = stringResource(R.string.recipe_new),
             existingNames = recipes.map { it.name },
             onDismiss = { showDialog = false },
             onSave = { name, type, side, sauce, category ->
@@ -116,15 +116,14 @@ fun RecipeListScreen(
     recipeToDelete?.let { recipe ->
         AlertDialog(
             onDismissRequest = { recipeToDelete = null },
-            title = { Text("Rezept löschen?") },
+            title = { Text(stringResource(R.string.recipe_delete_title)) },
             text = {
                 Column {
-                    Text("\"${recipe.name}\" und alle seine Zutaten werden gelöscht.")
+                    Text(stringResource(R.string.recipe_delete_text, recipe.name))
                     if (planUsages > 0) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Achtung: Das Rezept steht noch ${planUsages}x im Wochenplan. " +
-                                   "Diese Plätze werden danach leer.",
+                            text = stringResource(R.string.recipe_delete_plan_warning, planUsages),
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -174,7 +173,7 @@ fun RecipeCard(
 fun recipeSummary(recipe: Recipe): String {
     val parts = mutableListOf<String>()
     parts += recipe.category.fullLabel()
-    parts += if (recipe.type == RecipeType.MAIN) stringResource(R.string.recipe_type_main) else "Beilage"
+    parts += if (recipe.type == RecipeType.MAIN) stringResource(R.string.recipe_type_main) else stringResource(R.string.recipe_type_side)
     if (recipe.includesSide) parts += stringResource(R.string.with_side)
     if (recipe.includesSauce) parts += stringResource(R.string.with_sauce)
     return parts.joinToString(", ")
@@ -213,7 +212,7 @@ fun RecipeDialog(
                     singleLine = true,
                     isError = nameTaken,
                     supportingText = {
-                        if (nameTaken) Text("Dieses Rezept gibt es schon")
+                        if (nameTaken) Text(stringResource(R.string.recipe_name_taken))
                     }
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -229,7 +228,7 @@ fun RecipeDialog(
                     )
                     Text(stringResource(R.string.recipe_type_side))
                 }
-                Text("Kategorie", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.recipe_category), style = MaterialTheme.typography.bodySmall)
                 SelectDropdown(
                     selected = category,
                     options = RecipeCategory.entries,
@@ -240,11 +239,11 @@ fun RecipeDialog(
                 if (type == RecipeType.MAIN) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = includesSide, onCheckedChange = { includesSide = it })
-                        Text("Bringt Beilage mit")
+                        Text(stringResource(R.string.recipe_includes_side))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = includesSauce, onCheckedChange = { includesSauce = it })
-                        Text("Bringt Soße mit")
+                        Text(stringResource(R.string.recipe_includes_sauce))
                     }
                 }
             }

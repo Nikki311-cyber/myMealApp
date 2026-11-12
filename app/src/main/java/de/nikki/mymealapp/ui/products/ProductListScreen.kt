@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,7 +53,7 @@ fun ProductListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Artikel") },
+                title = { Text(stringResource(R.string.products_title)) },
                 actions = { SettingsButton(onClick = onOpenSettings) }
             )
         }
@@ -63,8 +64,7 @@ fun ProductListScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Noch keine Artikel. Sie entstehen automatisch, " +
-                           "wenn du einem Rezept Zutaten hinzufügst.",
+                    text = stringResource(R.string.products_empty),
                     textAlign = TextAlign.Center
                 )
             }
@@ -110,11 +110,11 @@ fun ProductListScreen(
     }
 }
 
-fun usageText(count: Int): String = when (count) {
-    0 -> "nicht verwendet"
-    1 -> "in einem Rezept"
-    else -> "in $count Rezepten"
-}
+// "nicht verwendet", "in einem Rezept", "in 3 Rezepten"
+@Composable
+fun usageText(count: Int): String =
+    if (count == 0) stringResource(R.string.usage_none)
+    else pluralStringResource(R.plurals.usage_recipes, count, count)
 
 @Composable
 fun ProductDialog(
@@ -137,7 +137,7 @@ fun ProductDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Artikel bearbeiten") },
+        title = { Text(stringResource(R.string.product_edit_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -147,17 +147,17 @@ fun ProductDialog(
                     singleLine = true,
                     isError = nameTaken,
                     supportingText = {
-                        if (nameTaken) Text("Diesen Artikel gibt es schon")
+                        if (nameTaken) Text(stringResource(R.string.product_name_taken))
                     }
                 )
-                Text("Abteilung", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.product_department), style = MaterialTheme.typography.bodySmall)
                 SelectDropdown(
                     selected = category,
                     options = Category.entries,
                     optionText = { it.label() },
                     onSelect = { category = it }
                 )
-                Text("Standard-Einheit", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.product_default_unit), style = MaterialTheme.typography.bodySmall)
                 SelectDropdown(
                     selected = unit,
                     options = MeasureUnit.entries,
@@ -165,11 +165,10 @@ fun ProductDialog(
                     onSelect = { unit = it }
                 )
                 if (usageCount == 0) {
-                    TextButton(onClick = onDelete) { Text("Artikel löschen") }
+                    TextButton(onClick = onDelete) { Text(stringResource(R.string.product_delete)) }
                 } else {
                     Text(
-                        text = "Wird ${usageText(usageCount)} verwendet und kann " +
-                               "deshalb nicht gelöscht werden.",
+                        text = stringResource(R.string.product_not_deletable, usageText(usageCount)),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
